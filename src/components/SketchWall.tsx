@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 /** "Before any of it." — a moodboard: eight prints laid straight on the page,
  * overlapping, each held down by a strip of clear tape.
@@ -11,9 +11,9 @@ import { useEffect, useRef, useState } from "react";
  * if they had been taped down in that order. `tape` places the strip along the
  * top edge (`at` = % from the print's left, `r` = rotation in degrees).
  *
- * Drop the photos into /public/sketches with the names below. Any ratio works
- * — they are cropped to fill. Until a file exists the print shows as a blank
- * sheet of sketch paper with its name pencilled on. */
+ * Drop the photos into /public/sketches with the names below and mark the
+ * print `ready: true`. Any ratio works — they are cropped to fill. Until then
+ * the print shows as a blank sheet of sketch paper with its name pencilled on. */
 type Snap = {
   img: string;
   alt: string;
@@ -24,11 +24,14 @@ type Snap = {
   ar: string;
   z: number;
   tape: { at: number; r: number; w?: number };
+  /** The photo is in /public/sketches. Prints without one show the blank
+   * sketch-paper sheet and make no request for a file that isn't there. */
+  ready?: boolean;
 };
 
 const SNAPS: Snap[] = [
   { img: "speaker.jpg",   alt: "Portable speaker — form studies",         n: "Speaker", x: 4,    y: 14,   w: 18.5, ar: "4 / 5",  z: 1, tape: { at: 50, r: 3 } },
-  { img: "earbuds.jpg",   alt: "In-ear headphones — form studies",        n: "Earbuds", x: 23.5, y: 9,    w: 18.5, ar: "5 / 6",  z: 2, tape: { at: 50, r: -2 } },
+  { img: "earbuds.jpg",   alt: "In-ear headphones — form studies",        n: "Earbuds", x: 23.5, y: 9,    w: 18.5, ar: "5 / 6",  z: 2, tape: { at: 50, r: -2 }, ready: true },
   { img: "mouse.jpg",     alt: "Gaming mouse — ergonomic studies",        n: "Mouse",   x: 40.5, y: 16,   w: 18.5, ar: "4 / 5",  z: 3, tape: { at: 38, r: -6, w: 36 } },
   { img: "hairdryer.jpg", alt: "Hair dryer — proportion studies",         n: "Dryer",   x: 61,   y: 12,   w: 30,   ar: "16 / 9", z: 4, tape: { at: 46, r: 2, w: 28 } },
   { img: "iron.jpg",      alt: "Steam iron — soleplate and handle studies", n: "Iron",  x: 4,   y: 52,   w: 32.5, ar: "16 / 9", z: 5, tape: { at: 44, r: 4, w: 26 } },
@@ -38,13 +41,8 @@ const SNAPS: Snap[] = [
 ];
 
 function Print({ s }: { s: Snap }) {
-  const [empty, setEmpty] = useState(false);
-  const ref = useRef<HTMLImageElement>(null);
-  /* A missing file can fail before hydration, when onError never reaches us. */
-  useEffect(() => {
-    const img = ref.current;
-    if (img && img.complete && img.naturalWidth === 0) setEmpty(true);
-  }, []);
+  const [failed, setFailed] = useState(false);
+  const empty = !s.ready || failed;
 
   return (
     <figure
@@ -63,7 +61,7 @@ function Print({ s }: { s: Snap }) {
       }
     >
       <div className="snap-img">
-        {!empty && <img ref={ref} src={`/sketches/${s.img}`} alt={s.alt} onError={() => setEmpty(true)} />}
+        {!empty && <img src={`/sketches/${s.img}`} alt={s.alt} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
         <div className="snap-ph" aria-hidden={!empty}>
           <span className="n">{s.n}</span>
           <span className="f">sketches/{s.img}</span>

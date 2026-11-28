@@ -201,8 +201,11 @@ body.smooth{height:var(--bodyH)}
   display:flex;align-items:center;justify-content:center;transform:translateY(0);pointer-events:none}
 #curtain .logo{height:clamp(40px,7.5vw,84px)}
 #curtain.hide{display:none}
-#curtain.out{animation:curtainOut .9s cubic-bezier(.76,0,.24,1) forwards}
-#curtain.in{animation:curtainIn .62s cubic-bezier(.76,0,.24,1) forwards;pointer-events:auto}
+/* Failsafe: if the page's script is slow to start, the first-load curtain
+   still lifts on its own instead of leaving the logo stuck on screen. */
+#curtain:not(.in):not(.out){animation:curtainOut .7s cubic-bezier(.76,0,.24,1) 1.4s forwards}
+#curtain.out{animation:curtainOut .7s cubic-bezier(.76,0,.24,1) forwards}
+#curtain.in{animation:curtainIn .42s cubic-bezier(.76,0,.24,1) forwards;pointer-events:auto}
 @keyframes curtainOut{0%{transform:translateY(0)}100%{transform:translateY(-100%)}}
 @keyframes curtainIn{0%{transform:translateY(100%)}100%{transform:translateY(0)}}
 

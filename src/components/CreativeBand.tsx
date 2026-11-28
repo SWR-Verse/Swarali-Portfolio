@@ -78,10 +78,7 @@ export default function CreativeBand() {
         <div className="cr-bg" aria-hidden="true" />
 
         <div className="cr-photo">
-          <picture>
-            <source srcSet="/home/creative-cutout.webp" type="image/webp" />
-            <img src="/home/creative-cutout.png" alt="Swarali Satpute" />
-          </picture>
+          <img src="/home/creative-cutout.webp" alt="Swarali Satpute" loading="lazy" decoding="async" />
         </div>
 
         <div className="cr-ui">

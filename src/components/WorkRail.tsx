@@ -171,7 +171,7 @@ export default function WorkRail({
 function Frame({ p }: { p: Project }) {
   const inner = (
     <>
-      <div className="rc-media">{p.shot ? <img src={p.shot} alt="" /> : null}</div>
+      <div className="rc-media">{p.shot ? <img src={p.shot} alt="" loading="lazy" decoding="async" /> : null}</div>
 
       {p.read ? <span className="rc-read">{p.read}</span> : null}
 
