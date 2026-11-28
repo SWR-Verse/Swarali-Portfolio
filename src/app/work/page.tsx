@@ -7,6 +7,11 @@ import HeroGrid from "@/components/HeroGrid";
 
 export const metadata: Metadata = { title: "Work" };
 
+/* "Objects & Products." is parked, not deleted: flip this to true to bring the
+   section back exactly as it was (it renders between the UI/UX projects and
+   the sketchbook). */
+const SHOW_OBJECTS = false;
+
 export default function WorkPage() {
   return (
     <div className="page" data-page="work">
@@ -42,7 +47,8 @@ export default function WorkPage() {
         <WorkRail title="Interfaces &amp; Systems." tag="UI/UX Projects" />
       </section>
 
-      {/* 02 — PHYSICAL WORK, in the site's dark language */}
+      {/* 02 — PHYSICAL WORK, in the site's dark language (hidden for now — see SHOW_OBJECTS) */}
+      {SHOW_OBJECTS && (
       <section id="objects" className="objects">
         <div className="hs-head">
           <h2 className="proj-h hs-h rv">
@@ -85,6 +91,7 @@ export default function WorkPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 03 — SKETCHBOOK */}
       <section id="sketch">

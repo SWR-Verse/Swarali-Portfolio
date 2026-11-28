@@ -2,11 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { onScrollTick, scrollFX } from "@/lib/scrollfx";
+import { SOCIALS } from "@/lib/socials";
 
-const SOCIALS = [
-  { label: "Behance", handle: "swaralisatpute", href: "https://www.behance.net/swaralisatpute" },
-  { label: "LinkedIn", handle: "swarali-satpute", href: "https://www.linkedin.com/in/swarali-satpute/" },
-];
 
 /** Fraction of the viewport the stage's top must pass before the copy reveals.
  * Below 1 so it fires once the band is properly on screen rather than the

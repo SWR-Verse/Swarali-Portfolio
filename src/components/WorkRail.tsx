@@ -17,6 +17,8 @@ type Project = {
    * with the image reads as a wash over it rather than as light in it. */
   glow?: string;
   glowCore?: string;
+  /** Reading time shown in the card's top-right corner, e.g. "6 min read". */
+  read?: string;
 };
 
 /** `shot` is the thumbnail that fills the card. Leave it off and the card falls
@@ -26,21 +28,52 @@ type Project = {
  * written yet. */
 const PROJECTS: Project[] = [
   {
+    word: "NINE09 Website",
+    pt: "NINE09 Website Re-design",
+    cat: "Website Re-design",
+    blurb: "Turning a product catalogue into a guided ride.",
+    shot: "/work/nine09-web/card-v6.jpg",
+    href: "/work/nine09-website",
+    read: "6 min read",
+    glow: "#1FA3B5",
+    glowCore: "#9EEFFF",
+  },
+  {
+    word: "Liquidity",
+    pt: "Liquidity",
+    cat: "Case study",
+    blurb: "Case study coming soon.",
+    shot: "/work/liquidity/card-v2.jpg",
+    /* a deep blue, so the light sits darker over the dashboard */
+    glow: "#1D46C2",
+    glowCore: "#5E82E6",
+  },
+  {
     word: "Nine09 Connect",
     pt: "Nine09 Connect",
     cat: "E-bike Companion App",
     blurb: "Making every ride easier to navigate at a glance.",
-    shot: "/work/nine09/card.jpg",
+    shot: "/work/nine09/card-v2.jpg",
     href: "/work/nine09-connect",
+    read: "3 min read",
     /* Sampled from the cover: its light is 22deg orange, which is most of the
        saturated light in the frame. The site's own accent sits at 35deg, so
        this stays in the same family while matching the photograph. */
     glow: "#F27F3A",
     glowCore: "#FFC8A8",
   },
-  { word: "Pulse", pt: "Pulse", cat: "Mobile · Health", blurb: "Daily tracking that asks for thirty seconds, not thirty." },
-  { word: "Atlas", pt: "Atlas", cat: "SaaS · Realtime", blurb: "Giving a thousand moving parts one honest status." },
-  { word: "Vela", pt: "Vela", cat: "Brand · Web", blurb: "A studio identity that still works at favicon size." },
+  {
+    word: "AIRO",
+    pt: "AIRO",
+    cat: "Mobile App · UI/UX",
+    blurb: "Room air and baby well-being, watched from one calm app.",
+    shot: "/work/airo/card.jpg",
+    href: "/work/airo",
+    read: "5 min read",
+    /* the app's own blues, from the case study's palette */
+    glow: "#2667DF",
+    glowCore: "#80CAFF",
+  },
 ];
 
 /** "Selected work" — four equal cards on a staggered grid.
@@ -57,7 +90,19 @@ const PROJECTS: Project[] = [
  * reads as a tilt.
  *
  * Everything else is static markup. */
-export default function WorkRail({ title = "Selected work.", tag }: { title?: string; tag?: string }) {
+export default function WorkRail({
+  title = "Selected work.",
+  tag,
+  exclude = [],
+  cols = 2,
+}: {
+  title?: string;
+  tag?: string;
+  /** Project names (`pt`) to leave out — a case study hides itself from its own "more" rail. */
+  exclude?: string[];
+  cols?: 2 | 3;
+}) {
+  const projects = PROJECTS.filter((p) => !exclude.includes(p.pt));
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -95,8 +140,8 @@ export default function WorkRail({ title = "Selected work.", tag }: { title?: st
         {tag && <span className="hs-tag rv">{tag}</span>}
       </div>
 
-      <div className="hs-grid">
-        {PROJECTS.map((p, i) => (
+      <div className={cols === 3 ? "hs-grid three" : "hs-grid"}>
+        {projects.map((p, i) => (
           <article
             className="rcard rv"
             key={p.pt}
@@ -128,7 +173,9 @@ function Frame({ p }: { p: Project }) {
     <>
       <div className="rc-media">{p.shot ? <img src={p.shot} alt="" /> : null}</div>
 
-      <span className="go">View project</span>
+      {p.read ? <span className="rc-read">{p.read}</span> : null}
+
+      <span className="go">{p.href ? "View project" : "Coming soon"}</span>
 
       <div className="rc-foot">
         <div className="word">

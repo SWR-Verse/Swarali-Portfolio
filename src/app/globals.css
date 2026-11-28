@@ -749,6 +749,13 @@ a.wr-shot:hover img{transform:scale(1.035)}
   color:var(--dim);font-weight:600;text-transform:uppercase;
   letter-spacing:.16em;font-size:.6rem;transition:color .5s}
 .rcard:hover .rcat{color:var(--muted)}
+/* reading time, pinned to the card's top-right corner */
+.rcard .rc-read{position:absolute;z-index:4;top:clamp(14px,1.6vw,24px);right:clamp(14px,1.6vw,24px);
+  padding:7px 12px 6px;border-radius:999px;font-weight:600;text-transform:uppercase;letter-spacing:.16em;
+  font-size:.6rem;line-height:1;color:var(--ink);white-space:nowrap;
+  background:rgba(5,13,24,.55);border:1px solid rgba(237,239,242,.14);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .5s}
+.rcard:hover .rc-read{border-color:color-mix(in srgb,var(--glow) 55%,transparent)}
 
 /* Below 900px it is one column, and the stagger goes with it — an offset needs
    a neighbour to be offset against. */
@@ -2005,3 +2012,431 @@ form.gone{display:none}
 .hs-head{display:flex;justify-content:space-between;align-items:baseline;gap:18px;flex-wrap:wrap}
 .hs-tag{color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.16em;font-size:.68rem;white-space:nowrap}
 #sketch .hs-head{margin-bottom:clamp(18px,3vh,30px)}
+
+/* ============================================================
+   CASE STUDY — NINE09 Connect (built 1:1 from the Figma frame)
+   ============================================================
+   Each .n9-s is one slice of the 1920px-wide Figma frame. On desktop the
+   section keeps the frame's aspect ratio, its visuals are a single image
+   and every piece of copy sits at its Figma x / y / width, scaled by
+   --k = section width / 1920 (container query units, so the scrollbar and
+   the smooth-scroll wrapper don't skew it). Below 1024px it reflows. */
+[data-page="n9"]{background:#0A0A0A;color:#fff;
+  --n9-grey:#A1A1A1;--n9-cap:#A9A9B0;--n9-cyan:#00DBFF}
+[data-page="n9"] section.n9-s{position:relative;padding:0;max-width:1920px;margin:0 auto;
+  container-type:inline-size;aspect-ratio:1920/var(--h);overflow:hidden}
+.n9-s>*{--k:calc(100cqw / 1920)}
+.n9-bg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;user-select:none;pointer-events:none}
+.n9-m{display:none}
+.n9-t{position:absolute;margin:0;left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));white-space:nowrap}
+.n9-t[style*="--w"]{width:calc(var(--w) * var(--k));white-space:normal}
+/* Hero labels sit at the foot of the first screen, clear of the fixed nav:
+   98px (scaled) up from whichever is shorter, the hero or the viewport. */
+.n9-t.n9-hb{top:calc(min(1080 * var(--k), 100svh) - 128 * var(--k))}
+:where(.n9) :is(ol,ul){list-style:none;margin:0;padding:0}
+:where(.n9) :is(h2,h3){text-transform:none;letter-spacing:0}
+
+/* type — Figma styles, "auto" line heights */
+.n9-h{font-family:var(--n9-unb);font-weight:700;font-size:calc(40 * var(--k));line-height:1.24;text-transform:uppercase!important;color:#fff}
+.n9-o24,.n9-o24m,.n9-o28,.n9-o30s,.n9-o32,.n9-o32s,.n9-o32b,.n9-cap,.n9-why{font-family:var(--n9-out)}
+.n9-o24{font-size:calc(24 * var(--k));line-height:1.26;font-weight:400}
+.n9-o24m{font-size:calc(24 * var(--k));line-height:1.26;font-weight:500}
+.n9-o28{font-size:calc(28 * var(--k));line-height:1.26;font-weight:400}
+.n9-o30s{font-size:calc(30 * var(--k));line-height:1.26;font-weight:700}
+.n9-o32{font-size:calc(32 * var(--k));line-height:1.26;font-weight:400}
+.n9-o32s{font-size:calc(32 * var(--k));line-height:1.26;font-weight:700}
+.n9-o32b{font-size:calc(32 * var(--k));line-height:1.26;font-weight:700}
+.n9-cap{font-size:calc(32 * var(--k));line-height:1.25;font-weight:400;color:var(--n9-cap)}
+.n9-p24{font-family:var(--n9-pop);font-size:calc(24 * var(--k));line-height:1.5;font-weight:400}
+.n9-p20{font-family:var(--n9-pop);font-size:calc(21 * var(--k));line-height:calc(30 * var(--k));font-weight:400}
+.n9-tc{text-transform:capitalize}
+.n9-up{text-transform:uppercase}
+.n9-grey{color:var(--n9-grey)}
+.n9-r{text-align:right}
+.n9-c{text-align:center}
+
+/* blocks */
+.n9-blk .n9-body{margin-top:calc(50 * var(--k));line-height:1.5}
+.n9-acard{height:calc(400 * var(--k))}
+.n9-acard>span{position:absolute;left:calc(33.5 * var(--k));top:calc(var(--ny) * var(--k))}
+.n9-acard-b{position:absolute;left:calc(33.5 * var(--k));top:calc(var(--by) * var(--k));width:calc(480 * var(--k))}
+.n9-acard-b p{margin-top:calc(25 * var(--k))}
+.n9-step{text-align:center}
+.n9-step>span{display:block}
+.n9-step h3{margin-top:calc(8 * var(--k))}
+.n9-step p{margin:calc(8 * var(--k)) auto 0;width:calc(var(--dw) * var(--k))}
+.n9-why{padding:calc(50 * var(--k));font-size:calc(34 * var(--k));line-height:calc(43 * var(--k));color:#fff}
+.n9-why li+li{margin-top:calc(24 * var(--k))}
+.n9-fnote{height:calc(162 * var(--k));padding:calc(51 * var(--k)) calc(157 * var(--k)) 0;box-sizing:border-box}
+
+/* ---------- phones & tablets: reflow ---------- */
+@media (max-width:1023px){
+  [data-page="n9"] section.n9-s{aspect-ratio:auto;padding:64px 20px;overflow:visible}
+  .n9-s>*{--k:1px}
+  .n9-bg{display:none}
+  .n9-t,.n9-t[style*="--w"]{position:static;width:auto;white-space:normal}
+  .n9-m{display:block;width:100%;height:auto}
+  .n9-r{text-align:left}
+  .n9-h{font-size:24px;line-height:1.24;margin-bottom:24px}
+  .n9-o24,.n9-o24m,.n9-p24,.n9-p20{font-size:16px;line-height:1.5}
+  .n9-o28{font-size:16px;line-height:1.5}
+  .n9-o30s,.n9-o32s,.n9-o32b,.n9-o32{font-size:19px;line-height:1.3}
+  .n9-cap{font-size:16px;line-height:1.5;margin-top:14px}
+
+  /* hero: labels above the shot */
+  .n9-s:first-of-type{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding-top:96px}
+  .n9-s:first-of-type .n9-t{font-size:13px;letter-spacing:.02em}
+  .n9-m-hero{flex-basis:100%;margin-top:20px;border-radius:14px}
+
+  .n9-blk .n9-body{margin-top:0}
+  .n9-blk+.n9-m{margin:32px 0}
+
+  .n9-m-phone{width:min(72%,320px);margin:8px auto 32px}
+  .n9-plist{display:grid;gap:22px;margin-bottom:64px}
+  .n9-plist li{position:relative;padding-left:24px}
+  .n9-plist li::before{content:"";position:absolute;left:0;top:6px;width:11px;height:11px;border-radius:50%;background:var(--n9-cyan);box-shadow:0 0 0 4px rgba(0,219,255,.15)}
+  .n9-plist p{margin-top:6px}
+
+  .n9-card{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:22px;
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .n9-appr-s{margin-bottom:22px}
+  .n9-acard{height:auto;display:flex;flex-direction:column;gap:40px;margin-top:14px}
+  .n9-acard>span,.n9-acard-b{position:static;width:auto}
+  .n9-acard-b p{margin-top:10px}
+
+  .n9-steps{display:grid;grid-template-columns:1fr 1fr;gap:36px 16px}
+  .n9-m-icon{width:84px;margin:0 auto 8px}
+  .n9-step h3{margin-top:4px}
+  .n9-step p{margin-top:6px;width:auto}
+
+  .n9-phones{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin:8px 0 18px}
+  .n9-ph img{width:100%;height:auto}
+  .n9-pulse,.n9-travel{display:none}
+  .n9-s .n9-h.n9-c{margin-top:56px}
+  .n9-why{padding:22px;font-size:16px;line-height:1.5;margin-top:0}
+  .n9-why li+li{margin-top:12px}
+
+  .n9-flist{display:grid;gap:14px;margin-bottom:40px}
+  .n9-flist li{position:relative;padding-left:24px}
+  .n9-flist li::before{content:"";position:absolute;left:0;top:7px;width:11px;height:11px;border-radius:50%;background:var(--n9-cyan)}
+  .n9-fnote{height:auto;padding:22px;text-align:center}
+}
+
+/* ---------- NINE09: micro-interactions ----------
+   Small and few: things settle in as you reach them, the cyan hotspots
+   breathe, a light runs the timeline, and the cards and explorations answer
+   the cursor. Everything stops for reduced motion. */
+.n9 .rv.n9-rv:not(.show){transform:translateY(26px)}
+.n9 .rv.n9-rv{transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+
+/* hero: the shot settles in */
+.n9-hero .n9-bg{animation:n9-settle 2.4s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 40%}
+@keyframes n9-settle{from{transform:scale(1.07);filter:brightness(.6)}to{transform:none;filter:none}}
+
+/* hotspots breathe */
+.n9-pulse{position:absolute;left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));width:0;height:0;pointer-events:none;z-index:2}
+.n9-pulse::before,.n9-pulse::after{content:"";position:absolute;left:0;top:0;width:calc(22 * var(--k));height:calc(22 * var(--k));
+  border-radius:50%;border:max(1px,calc(2 * var(--k))) solid rgba(0,219,255,.75);transform:translate(-50%,-50%) scale(1);opacity:0;
+  animation:n9-ring 2.4s cubic-bezier(.2,.7,.3,1) infinite;animation-delay:inherit}
+.n9-pulse::after{animation-delay:calc(var(--d, 0s) + 1.2s);animation-name:n9-ring2}
+@keyframes n9-ring{0%{transform:translate(-50%,-50%) scale(1);opacity:.9}70%,100%{transform:translate(-50%,-50%) scale(3.2);opacity:0}}
+@keyframes n9-ring2{0%,50%{transform:translate(-50%,-50%) scale(1);opacity:0}52%{opacity:.6}100%{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+/* timeline pulses fire once per lap of the light */
+.n9-travel{height:calc(2 * var(--k));margin-top:calc(-1 * var(--k));pointer-events:none;overflow:visible}
+.n9-travel i{position:absolute;left:0;top:50%;width:calc(70 * var(--k));height:calc(2 * var(--k));transform:translate(-100%,-50%);
+  background:linear-gradient(90deg,transparent,rgba(0,219,255,.95));border-radius:2px;
+  box-shadow:0 0 calc(12 * var(--k)) rgba(0,219,255,.7);animation:n9-run 4s linear infinite}
+@keyframes n9-run{0%{left:0;opacity:0}6%{opacity:1}94%{opacity:1}100%{left:100%;opacity:0}}
+.n9-travel~.n9-pulse::before{animation-duration:4s;animation-name:n9-ring4}
+.n9-travel~.n9-pulse::after{display:none}
+@keyframes n9-ring4{0%{transform:translate(-50%,-50%) scale(1);opacity:.95}35%,100%{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
+
+/* steps: the number lights up */
+.n9-step>span,.n9-step h3{transition:color .4s}
+.n9-step:hover>span{color:var(--n9-cyan)}
+
+/* cards answer the cursor — a lit edge and a soft cyan glow */
+.n9-acard::after,.n9-why::after{content:"";position:absolute;inset:0;border-radius:calc(16 * var(--k));pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(0,219,255,0),0 0 0 rgba(0,219,255,0);transition:box-shadow .5s cubic-bezier(.2,.8,.2,1)}
+.n9-acard:hover::after,.n9-why:hover::after{box-shadow:inset 0 0 0 1px rgba(0,219,255,.45),0 calc(24 * var(--k)) calc(70 * var(--k)) calc(-28 * var(--k)) rgba(0,219,255,.35)}
+.n9-acard>span{transition:color .4s}
+.n9-acard:hover>span{color:var(--n9-cyan)}
+@media(max-width:1023px){.n9-acard,.n9-why{position:relative}}
+
+/* ideation phones lift */
+.n9-ph{line-height:0}
+.n9-ph img{width:100%;height:auto;display:block;transition:transform .6s cubic-bezier(.16,1,.3,1),filter .6s}
+.n9-ph:hover img{transform:translateY(calc(-14 * var(--k))) scale(1.02);filter:drop-shadow(0 calc(30 * var(--k)) calc(40 * var(--k)) rgba(0,0,0,.65)) brightness(1.05)}
+
+/* keep reading: three across */
+/* fades out at the bottom so it melts into the footer instead of a hard edge */
+.n9-more{background:linear-gradient(180deg,#0A0A0A 0,#0A0A0A 55%,rgba(10,10,10,0) 100%)}
+.hs-grid.three{grid-template-columns:repeat(3,1fr);padding-bottom:0}
+.hs-grid.three .rcard,.hs-grid.three .rcard:nth-child(even){top:0}
+@media(max-width:900px){.hs-grid.three{grid-template-columns:1fr}}
+
+@media(prefers-reduced-motion:reduce){
+  .n9-hero .n9-bg,.n9-pulse::before,.n9-pulse::after,.n9-travel i{animation:none}
+  .n9-pulse,.n9-travel{display:none}
+  .n9-ph:hover img{transform:none}
+}
+
+/* ============================================================
+   CASE STUDY — NINE09 Website Re-design (built 1:1 from Figma)
+   ============================================================
+   Same model as the NINE09 Connect page (.n9): each .w9-s is a slice of the
+   1920px frame; copy is real text at its Figma x / y / width, scaled by
+   --k = section width / 1920. Light page, so it carries its own background. */
+/* The page itself stays transparent so the shared footer sits on the site's
+   own dark glow, exactly as on every other page (a white page here showed
+   through the footer's translucent top as a white-to-dark band). Each
+   section paints its own colour instead, out to the viewport edges. */
+[data-page="w9"]{background:transparent;color:#262626}
+/* the rail + footer are site chrome: back to the site's light ink (the page's
+   dark #262626 made "More ideas more making." vanish on the dark band) */
+[data-page="w9"] .n9-more,[data-page="w9"] .site-foot{color:var(--ink)}
+[data-page="w9"] section.w9-s{position:relative;padding:0;max-width:1920px;margin:0 auto;
+  container-type:inline-size;aspect-ratio:1920/var(--h);overflow:hidden;background:#fff;
+  border-image:conic-gradient(#fff 0 0) fill 0//0 100vw}
+[data-page="w9"] section.w9-s:is(:nth-of-type(3),:nth-of-type(7),:nth-of-type(11)){border-image:conic-gradient(#f7f6f4 0 0) fill 0//0 100vw;background:#f7f6f4}
+[data-page="w9"] section.w9-dark{background:#0A0A0A;border-image:conic-gradient(#0A0A0A 0 0) fill 0//0 100vw}
+.w9-s>*,.w9-g>*,.w9-g>.w9-g>*{--k:calc(100cqw / 1920)}
+.w9-bg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none}
+.w9-m{display:none}
+.w9-g{display:contents}
+.w9-t{position:absolute;margin:0;left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));width:calc(var(--w) * var(--k))}
+.w9-nw{white-space:nowrap;width:auto}
+:where(.w9) :is(h2,h3){letter-spacing:normal}
+.w9 .rv.w9-rv:not(.show){transform:translateY(24px)}
+.w9 .rv.w9-rv{transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.w9-hero .w9-bg{animation:n9-settle 2.4s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 40%}
+/* Hero: drop the top 100px of empty wall so the laptop sits right under the
+   nav, and never let the hero run taller than the screen — laptop and plinth
+   read in one viewport. Any overflow is cut from the plinth's bottom edge. */
+@media (min-width:1024px){
+  [data-page="w9"] section.w9-hero{aspect-ratio:auto;height:min(calc(100vw * 981 / 1920), 100svh, 981px)}
+  .w9-hero .w9-bg{top:calc(-100 * var(--k));height:calc(1081 * var(--k));bottom:auto}
+}
+.w9-logo{height:auto}
+
+/* challenge columns + feature captions (component instances in Figma) */
+.w9-chcol{display:flex;flex-direction:column;gap:calc(14 * var(--k));padding-top:calc(28 * var(--k));font-family:var(--w9-out)}
+.w9-ch-l{font-weight:600;font-size:calc(12 * var(--k));line-height:1.26;letter-spacing:calc(1.6 * var(--k));text-transform:uppercase;color:#a8a8a8}
+.w9-ch-c{font-weight:500;font-size:calc(19 * var(--k));line-height:1.4;letter-spacing:calc(-.2 * var(--k));color:#262626}
+.w9-ch-i{font-size:calc(15 * var(--k));line-height:1.6;color:#7a7a7a}
+.w9-fcap{display:flex;flex-direction:column;gap:calc(20 * var(--k));font-family:var(--w9-out)}
+.w9-fcap h3{margin:0;white-space:nowrap;font-family:var(--w9-out);font-weight:600;font-size:calc(24 * var(--k));line-height:1.26;text-transform:uppercase;color:#262626}
+.w9-fcap p{margin:0;font-size:calc(24 * var(--k));line-height:1.26;text-transform:capitalize;color:#696969}
+
+/* CTA: the pill is in the image; the link sits on it and lights up */
+.w9-btn{height:calc(124 * var(--k));border-radius:999px;display:block;z-index:3;outline:none;
+  transition:box-shadow .5s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8,.2,1)}
+/* hover: no glow — the label and the arrow roll up, a fresh copy rising from below */
+.w9-btn-t{pointer-events:none}
+.w9-roll{display:block;overflow:hidden;height:1.24em;line-height:1.24}
+.w9-roll>*{display:block;height:1.24em;transition:transform .55s cubic-bezier(.65,0,.35,1)}
+.w9-btn:hover+.w9-btn-t .w9-roll>*,.w9-btn:focus-visible+.w9-btn-t .w9-roll>*,
+.w9-btn:hover .w9-btn-ar .w9-roll>*,.w9-btn:focus-visible .w9-btn-ar .w9-roll>*{transform:translateY(-100%)}
+.w9-btn-ar{position:absolute;left:calc(661 * var(--k));top:calc(61.5 * var(--k));width:calc(30 * var(--k));
+  transform:translate(-50%,-50%);color:#fff;font-size:calc(30 * var(--k))}
+.w9-btn-ar .w9-roll{height:1em;line-height:1}
+.w9-btn-ar .w9-roll>*{width:100%;height:1em}
+.w9-btn:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.w9-btn-m{display:none}
+
+/* micro: cards answer the cursor */
+.w9-card .w9-t{transition:color .4s}
+
+/* the final outcome: the monitor video on its own backdrop. The gradient is the
+   video's backdrop, mapped into section units, so the two meet invisibly. */
+[data-page="w9"] section.w9-final{
+  background:radial-gradient(calc(2063 * 100cqw / 1920) calc(1326 * 100cqw / 1920) at 50% calc(765 * 100cqw / 1920),#2c2d31 0%,#18191b 50%,#0b0b0c 100%);
+  border-image:conic-gradient(#111113 0 0) fill 0//0 100vw}
+.w9-fvid{position:absolute;left:calc(-320 * var(--k));top:calc(200 * var(--k));width:calc(2560 * var(--k));height:auto;aspect-ratio:16/9;
+  display:block;background:transparent;object-fit:cover;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%),linear-gradient(180deg,transparent 0,#000 12%,#000 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%),linear-gradient(180deg,transparent 0,#000 12%,#000 100%);
+  mask-composite:intersect}
+.w9-final>.w9-t,.w9-final>.w9-dot,.w9-final>.n9-pulse{z-index:2}
+.w9-dot{position:absolute;left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));width:calc(15 * var(--k));height:calc(15 * var(--k));border-radius:50%;background:#e25c3d}
+
+/* micro: eyebrow + hotspot dots breathe (shares the Connect page's rings) */
+.w9-pulse::before,.w9-pulse::after{width:calc(var(--r, 22) * var(--k));height:calc(var(--r, 22) * var(--k));
+  border:max(1px,calc(1.5 * var(--k))) solid var(--c, #e25c3d)}
+.w9-pulse::after{animation-delay:calc(var(--d, 0s) + 1.2s)}
+
+/* micro: cards in the image get an invisible plate that lights on hover */
+.w9-zone{position:absolute;left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));width:calc(var(--w) * var(--k));
+  height:calc(var(--zh) * var(--k));border-radius:calc(var(--r) * var(--k));z-index:2;
+  box-shadow:inset 0 0 0 1px transparent,0 0 0 transparent;
+  transition:box-shadow .55s cubic-bezier(.2,.8,.2,1),background-color .55s}
+.w9-zone-o:hover{box-shadow:inset 0 0 0 max(1px,calc(1.5 * var(--k))) rgba(226,92,61,.9),0 0 0 transparent}
+.w9-zone-t:hover{background:rgba(45,212,191,.04);
+  box-shadow:inset 0 0 0 max(1px,calc(2 * var(--k))) rgba(45,212,191,.8),0 0 calc(60 * var(--k)) calc(-6 * var(--k)) rgba(45,212,191,.5)}
+
+/* micro: challenge keywords warm up; columns draw an orange rule */
+.w9-kwd{transition:color .45s cubic-bezier(.2,.8,.2,1);cursor:default}
+.w9-kwd:hover,.w9-kwd:hover *{color:#e25c3d!important}
+.w9-chcol::before{content:"";position:absolute;left:0;top:0;width:100%;height:max(1px,calc(2 * var(--k)));background:#e25c3d;
+  transform:scaleX(0);transform-origin:0 50%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.w9-chcol:hover::before{transform:scaleX(1)}
+.w9-chcol .w9-ch-l,.w9-chcol .w9-ch-c{transition:color .45s}
+.w9-chcol:hover .w9-ch-l{color:#e25c3d}
+
+/* micro: feature screenshots lift toward the cursor */
+.w9-lift{position:absolute;left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));width:calc(var(--w) * var(--k));
+  height:calc(var(--zh) * var(--k));border-radius:calc(18 * var(--k));z-index:2;display:block;
+  transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s cubic-bezier(.16,1,.3,1)}
+.w9-lift:hover{transform:translateY(calc(-10 * var(--k))) scale(1.02);
+  box-shadow:0 calc(40 * var(--k)) calc(80 * var(--k)) calc(-30 * var(--k)) rgba(0,0,0,.45)}
+
+/* micro: colour codes copy on click */
+.w9-hex{cursor:copy;transition:color .3s;outline:none}
+.w9-hex:hover,.w9-hex:focus-visible{color:#262626!important}
+.w9-hex::after{content:"Copy";position:absolute;left:100%;top:50%;margin-left:calc(10 * var(--k));transform:translate(-4px,-50%);
+  font:500 calc(12 * var(--k))/1 var(--w9-out);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
+  color:#fff;background:#262626;padding:calc(6 * var(--k)) calc(9 * var(--k));border-radius:999px;opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .3s}
+.w9-hex:hover::after,.w9-hex:focus-visible::after{opacity:1;transform:translate(0,-50%)}
+.w9-hex.copied::after{content:"Copied";background:#e25c3d;opacity:1;transform:translate(0,-50%)}
+
+/* reading progress (portalled to <body>, outside the transformed scroller) */
+.cs-progress{position:fixed;left:0;right:0;top:0;height:3px;z-index:1000;pointer-events:none}
+.cs-progress>div{height:100%;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+
+/* ---------- phones & tablets: reflow ---------- */
+@media (max-width:1023px){
+  [data-page="w9"] section.w9-s{aspect-ratio:auto;padding:56px 20px;overflow:visible;background:#fff}
+  [data-page="w9"] section.w9-dark{background:#0A0A0A;color:#fff}
+  [data-page="w9"] section.w9-s:nth-of-type(3),[data-page="w9"] section.w9-s:nth-of-type(7),[data-page="w9"] section.w9-s:nth-of-type(11){background:#f7f6f4}
+  .w9-s>*,.w9-g>*,.w9-g>.w9-g>*{--k:1px}
+  .w9-zone,.w9-lift,.w9-pulse,.w9-btn-ar{display:none}
+  [data-page="w9"] section.w9-final{background:#151517;padding-bottom:8px;overflow:hidden}
+  .w9-fvid{position:static;width:150%;margin:8px 0 0 -25%}
+  .w9-dot{display:none}
+  .w9-chcol::before,.w9-hex::after{display:none}
+  .w9-hex{cursor:auto}
+  [data-page="w9"] section.w9-s{border-image-source:none}
+  .w9-bg{display:none}
+  .w9-t,.w9-nw{position:static;width:auto;white-space:normal}
+  .w9-t span{font-size:inherit!important;line-height:inherit!important}
+  .w9-m{display:block;width:100%;height:auto;margin:20px 0}
+  .w9-g{display:block}
+  .w9-logo{display:none}
+  .w9-eye{font-size:13px!important;line-height:1.3!important;margin-bottom:10px!important}
+  .w9-h{font-size:28px!important;line-height:1.1!important;margin-bottom:18px!important;letter-spacing:-.01em!important}
+  .w9-xl{font-size:36px!important;line-height:1.05!important;letter-spacing:-.01em!important;margin:10px 0 16px!important}
+  .w9-kw{font-size:30px!important;line-height:1.1!important;letter-spacing:0!important}
+  .w9-sub{font-size:18px!important;line-height:1.3!important}
+  .w9-body,.w9-lead{font-size:16px!important;line-height:1.6!important}
+  .w9-lead{font-size:18px!important}
+  .w9-small{font-size:14px!important;line-height:1.55!important}
+  .w9-num{font-size:13px!important;line-height:1.3!important}
+  .w9-label{font-size:12px!important;line-height:1.4!important;margin-top:14px!important}
+  .w9-hero{padding-top:96px!important}
+  .w9-hero .w9-eye{text-align:right}
+  .w9-gap{margin-top:56px!important}
+  .w9-stats{display:grid!important;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0 0;padding:16px 0;border-top:1px solid rgba(38,38,38,.24);border-bottom:1px solid rgba(38,38,38,.24)}
+  .w9-card{background:#f5f5f5;border-radius:10px;padding:20px;margin-top:12px;display:grid!important;gap:8px}
+  .w9-card-light{background:#fff;color:#262626}
+  .w9-kw{display:flex!important;flex-wrap:wrap;gap:4px 16px;margin:24px 0}
+  .w9-kw>.w9-g{display:flex;gap:4px;align-items:flex-start}
+  .w9-chcol{border-top:1px solid rgba(38,38,38,.14);padding-top:18px;margin-top:18px;gap:8px}
+  .w9-ch-l{font-size:11px}.w9-ch-c{font-size:17px}.w9-ch-i{font-size:14px}
+  .w9-scroll{overflow-x:auto;margin:20px -20px 0;padding:0 20px}
+  .w9-scroll img{width:900px;max-width:none;height:auto;display:block}
+  .w9-m-half{max-width:420px}
+  .w9-m-chips{width:auto;max-width:100%;margin:8px 0}
+  .w9-swatches{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px}
+  .w9-block{margin-top:20px}
+  .w9-feat{margin-top:28px}
+  .w9-feat .w9-m{border-radius:10px;margin-bottom:12px}
+  .w9-fcap{gap:6px}
+  .w9-fcap h3{font-size:16px;white-space:normal}.w9-fcap p{font-size:15px;line-height:1.5}
+  .w9-cta{background:#0A0A0A url(/work/nine09-web/m-cta.webp) center/cover!important;text-align:center}
+  .w9-btn-t{display:none}
+  .w9-btn{height:auto;display:inline-flex;margin:24px auto 12px;padding:16px 26px;background:#00DBFF;color:#050505;
+    font-family:var(--w9-unb);font-weight:700;font-size:15px;text-transform:uppercase;box-shadow:0 0 30px rgba(0,219,255,.45)}
+  .w9-btn-m{display:inline}
+  .w9-btn-m b{margin-left:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .w9-lift:hover{transform:none}
+  .w9-chcol::before{transition:none}
+}
+
+/* ============================================================
+   CASE STUDY — AIRO Plus (built 1:1 from the 1400px Figma frame)
+   ============================================================
+   Same model as the NINE09 pages: each .ai-s is a slice of the frame;
+   copy is real text at its Figma x / y / width, scaled by
+   --k = section width / 1400. */
+[data-page="ai"]{background:transparent;color:#262626}
+[data-page="ai"] .n9-more,[data-page="ai"] .site-foot{color:var(--ink)}
+[data-page="ai"] section.ai-s{position:relative;padding:0;max-width:1920px;margin:0 auto;
+  container-type:inline-size;aspect-ratio:1400/var(--h);overflow:hidden;background:#f5f5f5;
+  border-image:conic-gradient(#f5f5f5 0 0) fill 0//0 100vw}
+.ai-s>*,.ai-g>*,.ai-g>.ai-g>*,.ai-g>.ai-g>.ai-g>*{--k:calc(100cqw / 1400)}
+.ai-bg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none}
+.ai-m{display:none}
+.ai-g{display:contents}
+.ai-t{position:absolute;margin:0;left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));width:calc(var(--w) * var(--k))}
+.ai-nw{white-space:nowrap;width:auto}
+:where(.ai) :is(h2,h3){letter-spacing:normal;text-transform:none}
+.ai .rv.ai-rv:not(.show){transform:translateY(24px)}
+.ai .rv.ai-rv{transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.ai-hero .ai-bg{animation:n9-settle 2.4s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 40%}
+.ai-q,.ai-ch,.ai-cs,.ai-list{word-break:break-word}
+.ai-ol{margin:0;padding-left:calc(24 * var(--k))}
+.ai-q2{white-space:nowrap}
+
+/* micro: process pills and stat cards answer the cursor */
+.ai-pill{transition:color .3s}
+.ai-proc .ai-pill:hover{color:#d9ecff}
+
+/* ---------- phones & tablets: reflow ---------- */
+@media (max-width:1023px){
+  [data-page="ai"] section.ai-s{aspect-ratio:auto;padding:48px 20px;overflow:visible;border-image-source:none}
+  .ai-s>*,.ai-g>*,.ai-g>.ai-g>*,.ai-g>.ai-g>.ai-g>*{--k:1px}
+  .ai-bg{display:none}
+  [data-page="ai"] section.ai-vis{padding:0}
+  .ai-vis .ai-bg{display:block;position:static;height:auto}
+  .ai-t,.ai-nw{position:static;width:auto;white-space:normal}
+  .ai-t span{font-size:inherit!important}
+  .ai-m{display:block;width:100%;height:auto;margin:20px auto}
+  .ai-g{display:block}
+  .ai-eye{font-size:30px!important;line-height:1!important}
+  .ai-h{font-size:42px!important;line-height:1.05!important;margin-bottom:16px!important}
+  .ai-body{font-size:16px!important;line-height:1.65!important;text-align:left!important}
+  .ai-q{font-size:15px!important;text-align:center!important;margin-bottom:28px!important}
+  .ai-q br{display:none}
+  .ai-q2{font-size:17px!important;white-space:normal;margin-top:20px!important}
+  .ai-m-r{border-radius:10px}
+  .ai-m-phone{max-width:340px}
+  /* process: three glass cards on the photo */
+  [data-page="ai"] section.ai-proc{background:linear-gradient(180deg,#5d6168,#3c4047)}
+  .ai-pcard{background:rgba(128,202,255,.6);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:24px;padding:22px;margin-bottom:14px}
+  .ai-ph{font-size:22px!important;margin-bottom:14px!important}
+  .ai-pills{display:flex!important;flex-wrap:wrap;gap:8px}
+  .ai-pill{font-size:13px!important;border:1px solid #aad1ff;border-radius:25px;padding:6px 14px}
+  /* stats: four image/colour cards */
+  .ai-stat{background:var(--card) center/cover;border-radius:24px;padding:22px;margin-top:14px;min-height:260px;
+    display:flex!important;flex-direction:column;justify-content:space-between;gap:20px}
+  .ai-st,.ai-stb{font-size:22px!important;line-height:1.25!important}
+  .ai-stp{font-size:15px!important}
+  .ai-stat:nth-of-type(3),.ai-stat:nth-of-type(4){justify-content:flex-end}
+  /* survey cards */
+  .ai-card{background:#d0e0f7;border-radius:24px;padding:22px;margin-top:14px}
+  .ai-cards{display:grid!important;grid-template-columns:1fr 1fr;gap:0 12px}
+  .ai-cards>.ai-card:first-child{grid-column:1/-1}
+  .ai-ch{font-size:22px!important;line-height:1.25!important;margin-bottom:18px!important}
+  .ai-cs{font-size:14px!important}
+  .ai-list{font-size:14px!important;line-height:1.6!important}
+  .ai-list .ai-ol{padding-left:20px}
+  .ai-pies{display:grid!important;grid-template-columns:1fr 1fr;gap:8px 16px}
+  .ai-pie .ai-m{max-width:150px;margin:0 auto 10px}
+  .ai-pie .ai-q{font-size:13px!important;margin-bottom:16px!important}
+}
+@media(prefers-reduced-motion:reduce){.ai-hero .ai-bg{animation:none}}

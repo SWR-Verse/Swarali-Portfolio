@@ -1,495 +1,270 @@
 import type { Metadata } from "next";
-import CaseZoom from "@/components/CaseZoom";
-import TransitionLink from "@/components/TransitionLink";
+import type { CSSProperties, ReactNode } from "react";
+import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
+import NoTilt from "@/components/NoTilt";
+import CaseFx from "@/components/CaseFx";
+import WorkRail from "@/components/WorkRail";
 
 export const metadata: Metadata = {
   title: "NINE09 Connect",
   description:
-    "Redesigning the home screen of the NINE09 Connect eBike app — hierarchy, glanceability and a single clear priority.",
+    "Re-design case study — the NINE09 Connect eBike companion app home screen: a cleaner, more focused, glanceable ride experience.",
 };
 
-const B = "/work/nine09";
+/* Self-hosted (from @fontsource) so builds never depend on reaching Google Fonts. */
+const unbounded = localFont({ src: "../../../fonts/n9/unbounded-latin-700-normal.woff2", weight: "700", variable: "--n9-unb", display: "swap" });
+const outfit = localFont({
+  src: [
+    { path: "../../../fonts/n9/outfit-latin-400-normal.woff2", weight: "400" },
+    { path: "../../../fonts/n9/outfit-latin-500-normal.woff2", weight: "500" },
+    { path: "../../../fonts/n9/outfit-latin-600-normal.woff2", weight: "600" },
+    { path: "../../../fonts/n9/outfit-latin-700-normal.woff2", weight: "700" },
+  ],
+  variable: "--n9-out",
+  display: "swap",
+});
+const poppins = localFont({ src: "../../../fonts/n9/poppins-latin-400-normal.woff2", weight: "400", variable: "--n9-pop", display: "swap" });
 
-const ITER1 = ["i1r1a", "i1r1b", "i1r1c", "i1r2a", "i1r2b", "i1r2c"];
-const ITER2 = ["i2r1a", "i2r1b", "i2r1c", "i2r2a", "i2r2b", "i2r2c"];
+/* Every section is drawn on the Figma frame's own 1920px grid. On desktop each
+   section is a box with the frame's aspect ratio; the visuals are one image
+   exported from the frame and every piece of copy is real text placed at its
+   Figma x/y/width, all scaled by the section's width (see .n9 in globals.css).
+   Below 1024px the absolute positions are dropped and the same copy reflows
+   under per-element crops of the visuals. */
+const IMG = "/work/nine09/cs";
 
-const PROBLEMS = [
-  ["i-clutter", "Cluttered layout", "Overloaded with options — hard to spot primary actions like range, trip and lock."],
-  ["i-hier", "Weak visual hierarchy", "Everything carries the same weight, so nothing reads as most important."],
-  ["i-nav", "Navigation ambiguity", "Bottom icons are small and not self-explanatory — confusing for new users."],
-  ["i-load", "Information overload", "Tries to cover every function at once instead of prioritising critical ride details."],
-  ["i-brush", "Outdated design language", "The look doesn't reflect the premium, innovative character of the product."],
-];
+type Box = { x: number; y: number; w?: number };
+const at = ({ x, y, w }: Box): CSSProperties =>
+  ({ "--x": x, "--y": y, ...(w ? { "--w": w } : {}) }) as CSSProperties;
 
-function Icon({ id, size = 22 }: { id: string; size?: number }) {
+function S({ h, bg, alt, eager, className, children }: {
+  h: number; bg: string; alt: string; eager?: boolean; className?: string; children: ReactNode;
+}) {
   return (
-    <svg className="cs-ic" style={{ width: size, height: size }} aria-hidden="true">
-      <use href={`#${id}`} />
-    </svg>
+    <section className={`n9-s${className ? ` ${className}` : ""}`} style={{ "--h": h } as CSSProperties}>
+      <img className="n9-bg" src={`${IMG}/${bg}.webp`} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+      {children}
+    </section>
   );
 }
 
-function Screen({ name, tag, good }: { name: string; tag?: string; good?: boolean }) {
+function M({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  return <img className={`n9-m${className ? ` ${className}` : ""}`} src={`${IMG}/${src}.webp`} alt={alt} loading="lazy" decoding="async" />;
+}
+
+/** A pulsing ring over one of the frame's cyan hotspots (desktop only). */
+function Pulse({ x, y, d = 0 }: { x: number; y: number; d?: number }) {
+  return <span className="n9-pulse" aria-hidden="true" style={{ ...at({ x, y }), animationDelay: `${d}s` } as CSSProperties} />;
+}
+
+const PROBLEMS = [
+  { n: "01. Cluttered Layout", d: "Too many elements compete for attention, making the screen feel crowded.", t: { x: 1443, y: 613, w: 368 }, dd: { x: 1443, y: 670, w: 384 } },
+  { n: "02. Weak Visual Hierarchy", d: "Key ride information lacks clear prioritization.", t: { x: 172, y: 613, w: 272 }, dd: { x: 172, y: 710, w: 294 } },
+  { n: "03. Unclear Actions", d: "Essential bike controls lack clear distinction and priority.", t: { x: 1443, y: 1080, w: 351 }, dd: { x: 1443, y: 1137, w: 384 } },
+  { n: "04. Crowded Navigation", d: "Small icons and labels make navigation difficult to understand.", t: { x: 172, y: 1080, w: 294 }, dd: { x: 172, y: 1177, w: 294 } },
+];
+
+const APPROACH = [
+  { n: "01.", t: "Simplify the Interface", d: "Reduce visual clutter and create a clear information hierarchy.", x: 120, ny: 42, by: 226 },
+  { n: "02.", t: "Improve Accessibility", d: "Make essential bike controls and ride information easier to find.", x: 687, ny: 42, by: 226 },
+  { n: "03.", t: "Enhance Usability", d: "Create intuitive interactions and a consistent visual experience aligned with the NINE09 brand.", x: 1253, ny: 39.5, by: 193.5 },
+];
+
+const STEPS = [
+  { n: "01", t: "Quick Access", d: "View battery, range and ride status at a glance.", x: 182, w: 237, dw: 237 },
+  { n: "02", t: "Effortless Interaction", d: "Access essential bike controls with minimal effort.", x: 582, w: 300, dw: 292 },
+  { n: "03", t: "Riding Confidence", d: "Stay informed and connected throughout the ride.", x: 1039, w: 250, dw: 250 },
+  { n: "04", t: "Brand Experience", d: "Reflect NINE09’s innovation through a seamless digital experience.", x: 1487, w: 250, dw: 246 },
+];
+
+/* Ideation phones sit on top of their section image (which has them removed),
+   so each can lift on hover. Positions are the Figma frame's, section-relative. */
+const PHONES: Record<1 | 2, Box[]> = {
+  1: [{ x: 119, y: 655, w: 467 }, { x: 727, y: 412, w: 467 }, { x: 1335, y: 655, w: 466 }, { x: 119, y: 2124, w: 468 }, { x: 728, y: 1993, w: 467 }, { x: 1335, y: 2124, w: 466 }],
+  2: [{ x: 119, y: 428, w: 467 }, { x: 727, y: 266, w: 466 }, { x: 1334, y: 428, w: 467 }, { x: 119, y: 2117, w: 466 }, { x: 726, y: 1924, w: 467 }, { x: 1334, y: 2117, w: 466 }],
+};
+
+const CAPTIONS = {
+  layouts: "Tested different layouts for data vs. bike visuals.",
+  metrics: "Explored hierarchy of key metrics (range, trip, battery, mode).",
+  nav: "Tried variations in bottom navigation for clarity.",
+  balance: "Balanced functional info with product showcase.",
+};
+
+const WHY1 = [
+  "Bike image often dominated, reducing data visibility.",
+  "Key ride info lacked clear priority.",
+  "Bottom navigation remained crowded/confusing.",
+  "Designs didn’t fully match rider’s need for quick, distraction-free access.",
+];
+const WHY2 = [
+  "Still action-heavy too many unlock options (bike, battery, display) cluttered the primary view.",
+  "Swipe interactions may not be instantly intuitive for all users.",
+  "Metric cards felt cramped important data competed for space, reducing quick-glance readability.",
+  "Navigation icons at the bottom still looked busy and somewhat repetitive.",
+  "Designs were functional but lacked hierarchy users might still struggle to see the single most important metric first (e.g., range).",
+];
+
+function Ideation({ phase, h, bg, headY, caps, why, whyY, card }: {
+  phase: 1 | 2; h: number; bg: string; headY: number;
+  caps: { k: keyof typeof CAPTIONS; x: number; y: number; w: number }[];
+  why: string[]; whyY: number; card: { x: number; y: number; w: number };
+}) {
   return (
-    <div className="cs-shot" data-cszoom={`${B}/${name}.jpg`}>
-      {tag ? <span className={good ? "tag good" : "tag"}>{tag}</span> : null}
-      <img src={`${B}/${name}.jpg`} alt={`NINE09 Connect screen — ${name}`} />
-    </div>
+    <S h={h} bg={bg} alt={`Ideations phase ${phase} — six NINE09 Connect home screen explorations`}>
+      <h2 className="n9-t n9-h rv n9-rv" style={at({ x: 120, y: headY })}>Ideations- Phase {phase}</h2>
+      <div className="n9-phones">
+        {PHONES[phase].map((b, i) => (
+          <div key={i} className="n9-t n9-ph rv n9-rv" style={{ ...at(b), transitionDelay: `${(i % 3) * 110}ms` } as CSSProperties}>
+            <img src={`${IMG}/p${phase}-${i + 1}.webp`} alt={`Phase ${phase} exploration ${i + 1}`} loading="lazy" decoding="async" />
+          </div>
+        ))}
+      </div>
+      {caps.map((c) => (
+        <p key={c.k} className="n9-t n9-cap rv n9-rv" style={at(c)}>{CAPTIONS[c.k]}</p>
+      ))}
+      <h3 className="n9-t n9-h n9-c rv n9-rv" style={at({ x: 561, y: whyY, w: 798 })}>Why these didn&rsquo;t work out?</h3>
+      <ul className="n9-t n9-card n9-why rv-stg" style={at(card)}>
+        {why.map((l) => <li key={l}>{l}</li>)}
+      </ul>
+    </S>
   );
 }
 
 export default function Nine09CasePage() {
   return (
-    <div className="page" data-page="case">
-      <Sprite />
-      <CaseZoom>
-        {/* ---------- COVER ---------- */}
-        <section className="cs-cover">
-          <img src={`${B}/cover.jpg`} alt="NINE09 Connect — home screen design" />
-        </section>
+    <div className={`page n9 ${unbounded.variable} ${outfit.variable} ${poppins.variable}`} data-page="n9">
+      <NoTilt />
+      <CaseFx />
+      {/* ---------- HERO ---------- */}
+      <S h={1080} bg="s1" eager className="n9-hero" alt="NINE09 Connect home screen on an iPhone, standing on a concrete ledge">
+        <p className="n9-t n9-o24 n9-tc n9-hb rv n9-rv" style={at({ x: 120, y: 952 })}>NINE09 Connect Application</p>
+        <p className="n9-t n9-o24 n9-tc n9-r n9-hb rv n9-rv" style={at({ x: 1563, y: 952, w: 237 })}>Re-Design Case Study</p>
+        <M src="m-hero" alt="NINE09 Connect home screen on an iPhone" className="n9-m-hero" />
+      </S>
 
-        <section className="cs-metasec">
-          <dl className="cs-meta rv">
-            <div>
-              <dt>Role</dt>
-              <dd>UI/UX Designer</dd>
-            </div>
-            <div>
-              <dt>Scope</dt>
-              <dd>Home screen redesign</dd>
-            </div>
-            <div>
-              <dt>Platform</dt>
-              <dd>iOS &amp; Android</dd>
-            </div>
-            <div>
-              <dt>Focus</dt>
-              <dd>Hierarchy &amp; glanceability</dd>
-            </div>
-          </dl>
-        </section>
-
-        {/* ---------- 01 OVERVIEW ---------- */}
-        <section>
-          <div className="cs-slabel rv">
-            <span className="n">01</span>
-            <span>Overview</span>
-            <span className="bar" />
-          </div>
-          <div className="cs-ov">
-            <div className="rv">
-              <p className="cs-lead">
-                My role was to redesign the home screen of the <span style={{ color: "var(--cs)" }}>NINE09 Connect</span>{" "}
-                eBike app — a cleaner, more intuitive interface that puts battery status, ride details and controls
-                within instant reach.
-              </p>
-              <p className="cs-lead" style={{ marginTop: 20, color: "var(--muted)" }}>
-                Across two rounds of iteration, I focused on usability and navigation while keeping the experience
-                simple and visually appealing.
-              </p>
-            </div>
-            <div className="cs-ovside rv">
-              <div className="r">
-                <div className="k">Product</div>
-                <div className="v">NINE09 Connect</div>
-              </div>
-              <div className="r">
-                <div className="k">Bike model</div>
-                <div className="v">Triton CX01</div>
-              </div>
-              <div className="r">
-                <div className="k">Deliverable</div>
-                <div className="v">Redesigned home screen</div>
-              </div>
-              <div className="r">
-                <div className="k">Explorations</div>
-                <div className="v">12 screens · 2 rounds</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="cs-rail">
-            {[
-              ["Step 01", "Audit", "Break down what fails on the existing screen"],
-              ["Step 02", "Explore", "Six layouts weighing bike imagery against data"],
-              ["Step 03", "Refine", "Six more — rider's viewpoint, grouped actions"],
-              ["Step 04", "Resolve", "One screen, three actions, zero clutter"],
-            ].map(([n, t, d]) => (
-              <div className="st rv" key={t}>
-                <div className="n">{n}</div>
-                <div className="t">{t}</div>
-                <div className="d">{d}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ---------- 02 PROBLEM ---------- */}
-        <section>
-          <div className="cs-slabel rv">
-            <span className="n">02</span>
-            <span>The problem</span>
-            <span className="bar" />
-          </div>
-          <h2 className="cs-h rv">
-            Everything shouts,
-            <br />
-            so nothing is heard.
-          </h2>
-          <div className="cs-prob">
-            <div className="rv">
-              <div className="cs-probshot">
-                <Screen name="before" tag="Before" />
-                <div className="cs-cap">Existing home screen</div>
-              </div>
-            </div>
-            <div className="cs-plist">
-              {PROBLEMS.map(([ic, title, copy]) => (
-                <div className="cs-pitem rv" key={title}>
-                  <div className="ibox">
-                    <Icon id={ic} />
-                  </div>
-                  <div>
-                    <div className="hd">
-                      <span className="idx" />
-                      <h3 className="cs-t">{title}</h3>
-                    </div>
-                    <p className="cs-body">{copy}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- 03 WHY ---------- */}
-        <section className="cs-why">
-          <div className="cs-slabel rv">
-            <span className="n">03</span>
-            <span>Why the home screen matters</span>
-            <span className="bar" />
-          </div>
-          <p className="cs-lead rv" style={{ maxWidth: "42ch" }}>
-            The central hub of the app — and the first touchpoint{" "}
-            <span style={{ color: "var(--cs)" }}>every single time</span> a rider opens it.
+      {/* ---------- THE PRODUCT / THE APP ---------- */}
+      <S h={1714} bg="s2" alt="NINE09 CX01 eBike in white">
+        <div className="n9-t n9-blk rv n9-rv" style={at({ x: 1051, y: 223, w: 773 })}>
+          <h2 className="n9-h">The Product</h2>
+          <p className="n9-o24 n9-tc n9-body">
+            NINE09 is an eBike designed to bring together modern mobility, functionality and technology. To complement
+            the riding experience,{" "}
+            <span className="n9-grey">
+              NINE09 Connect acts as a digital companion, allowing riders to stay connected with their bike and access
+              essential ride information, battery status and bike controls.
+            </span>
           </p>
-          <div className="cs-whygrid">
-            <div className="cs-wcard rv">
-              <div className="top">
-                <div className="ico">
-                  <Icon id="i-hub" />
-                </div>
-                <div className="no">01</div>
-              </div>
-              <h3 className="cs-t">Primary information hub</h3>
-              <p className="cs-body">Range, battery and lock status — read instantly, no digging.</p>
-            </div>
-            <div className="cs-wcard rv">
-              <div className="top">
-                <div className="ico">
-                  <Icon id="i-bolt" />
-                </div>
-                <div className="no">02</div>
-              </div>
-              <h3 className="cs-t">Decisions on the go</h3>
-              <p className="cs-body">Quick choices while riding means fewer distractions and safer journeys.</p>
-            </div>
-            <div className="cs-wcard rv">
-              <div className="top">
-                <div className="ico">
-                  <Icon id="i-rep" />
-                </div>
-                <div className="no">03</div>
-              </div>
-              <h3 className="cs-t">Highest-traffic screen</h3>
-              <p className="cs-body">Seen most often, so small inefficiencies compound into real frustration.</p>
-            </div>
-            <div className="cs-wcard span2 rv">
-              <div className="ico">
-                <Icon id="i-badge" />
-              </div>
-              <div className="txt">
-                <h3 className="cs-t">Brand representation</h3>
-                <p className="cs-body">
-                  Its design and usability directly reflect the innovation, reliability and premium nature of the
-                  e-bike brand.
-                </p>
-              </div>
-              <div className="no">04</div>
-            </div>
-            <div className="cs-wcard rv">
-              <div className="top">
-                <div className="ico">
-                  <Icon id="i-shield" />
-                </div>
-                <div className="no">05</div>
-              </div>
-              <h3 className="cs-t">Foundation for trust</h3>
-              <p className="cs-body">Structure makes riders feel in control of the bike and its ecosystem.</p>
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- 04 APPROACH ---------- */}
-        <section>
-          <div className="cs-slabel rv">
-            <span className="n">04</span>
-            <span>Design approach</span>
-            <span className="bar" />
-          </div>
-          <h2 className="cs-h rv">
-            Clear. Intuitive.
-            <br />
-            <span className="cs-grad">Rider&#8209;centric.</span>
-          </h2>
-          <div className="cs-appr">
-            {[
-              ["i-target", "01", "Prioritize essentials", "Surface range, trip and lock status first — the three things a rider checks before moving."],
-              ["i-route", "02", "Simplify navigation", "Icons and actions that explain themselves, with room to breathe and be tapped."],
-              ["i-spark", "03", "Modernize the feel", "A clean, consistent, premium design language that matches the bike itself."],
-            ].map(([ic, no, title, copy]) => (
-              <div className="cs-acard rv" key={no}>
-                <div className="in">
-                  <span className="glow" />
-                  <div className="rowtop">
-                    <div className="ico">
-                      <Icon id={ic} size={24} />
-                    </div>
-                    <span className="i">{no}</span>
-                  </div>
-                  <h3>{title}</h3>
-                  <p className="cs-body">{copy}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ---------- 05 ITERATIONS ONE ---------- */}
-        <section>
-          <div className="cs-slabel rv">
-            <span className="n">05</span>
-            <span>Iterations · Round one</span>
-            <span className="bar" />
-          </div>
-          <div className="cs-iterhead">
-            <h2 className="cs-h rv" style={{ marginBottom: 0 }}>
-              Bike first,
-              <br />
-              data second
-            </h2>
-            <span className="cs-chip rv">6 explorations</span>
-          </div>
-          <div className="cs-grid3">
-            {ITER1.map((n) => (
-              <div className="rv" key={n}>
-                <Screen name={n} />
-              </div>
-            ))}
-          </div>
-          <div className="cs-notes">
-            <div className="cs-ncard think rv">
-              <h3>
-                <span className="dot" />
-                Thinking behind the screens
-              </h3>
-              <ul>
-                <li>Tested layouts weighing data against bike visuals.</li>
-                <li>Explored hierarchy of range, trip, battery and mode.</li>
-                <li>Tried bottom-navigation variations for clarity.</li>
-                <li>Balanced functional info with product showcase.</li>
-              </ul>
-            </div>
-            <div className="cs-ncard fail rv">
-              <h3>
-                <span className="dot" />
-                Why these didn&apos;t work
-              </h3>
-              <ul>
-                <li>Bike image dominated, squeezing out the data.</li>
-                <li>Key ride info still lacked clear priority.</li>
-                <li>Bottom navigation stayed crowded and confusing.</li>
-                <li>Screens felt cluttered with too many elements.</li>
-                <li>Missed the rider&apos;s need for quick, distraction-free access.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- 06 ITERATIONS TWO ---------- */}
-        <section>
-          <div className="cs-slabel rv">
-            <span className="n">06</span>
-            <span>Iterations · Round two</span>
-            <span className="bar" />
-          </div>
-          <div className="cs-iterhead">
-            <h2 className="cs-h rv" style={{ marginBottom: 0 }}>
-              Closer to the
-              <br />
-              rider&apos;s view
-            </h2>
-            <span className="cs-chip rv">6 explorations</span>
-          </div>
-          <div className="cs-grid3">
-            {ITER2.map((n) => (
-              <div className="rv" key={n}>
-                <Screen name={n} />
-              </div>
-            ))}
-          </div>
-          <div className="cs-notes">
-            <div className="cs-ncard think rv">
-              <h3>
-                <span className="dot" />
-                Thinking behind the screens
-              </h3>
-              <ul>
-                <li>Shifted from the full bike to the handle and dashboard — the rider&apos;s actual viewpoint.</li>
-                <li>Introduced swipe-to-unlock for a more modern, tactile feel.</li>
-                <li>Grouped range, battery %, mode and trip time into compact cards.</li>
-                <li>Brought unlock actions upfront instead of burying them.</li>
-                <li>Tightened visual consistency and colour balance.</li>
-              </ul>
-            </div>
-            <div className="cs-ncard fail rv">
-              <h3>
-                <span className="dot" />
-                Why these didn&apos;t work
-              </h3>
-              <ul>
-                <li>Still action-heavy — too many unlock options up front.</li>
-                <li>Swipe gestures aren&apos;t instantly intuitive for everyone.</li>
-                <li>Metric cards felt cramped; data competed for space.</li>
-                <li>Bottom navigation stayed busy and repetitive.</li>
-                <li>Functional, but no single metric led the screen.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- 07 FINAL ---------- */}
-        <section className="cs-final" id="final">
-          <div className="cs-slabel rv">
-            <span className="n">07</span>
-            <span>Final design</span>
-            <span className="bar" />
-          </div>
-          <h2 className="cs-h rv" style={{ textAlign: "center" }}>
-            One screen.
-            <br />
-            <span className="cs-grad">Everything that matters.</span>
-          </h2>
-          <div className="cs-fstage">
-            <div className="cs-fcol l">
-              <div className="cs-callout rv">
-                <b>Bike switcher</b>Dropdown to move between multiple eBikes.
-              </div>
-              <div className="cs-callout rv">
-                <b>Grouped actions</b>Unlock battery and unlock bike sit together — findable without overwhelming the
-                screen.
-              </div>
-            </div>
-            <div className="cs-fflat rv" data-cszoom={`${B}/final.jpg`}>
-              <img src={`${B}/final.jpg`} alt="Final NINE09 Connect home screen" />
-            </div>
-            <div className="cs-fcol r">
-              <div className="cs-callout rv">
-                <b>Real connection</b>A close-up of the bike shows the live link between display and app.
-              </div>
-              <div className="cs-callout rv">
-                <b>Clear information</b>Key information presented plainly, without clutter.
-              </div>
-            </div>
-          </div>
-          <p className="cs-fnote rv">
-            A simplified layout lets riders check the essentials <span>at a glance</span> — improving safety and
-            usability.
+        </div>
+        <M src="m-bike" alt="NINE09 CX01 eBike" />
+        <div className="n9-t n9-blk rv n9-rv" style={at({ x: 278, y: 1136, w: 773 })}>
+          <h2 className="n9-h">The App</h2>
+          <p className="n9-o24 n9-tc n9-body">
+            This project focuses on redesigning the NINE09 Connect home screen to create a cleaner, more intuitive
+            experience. The goal was to simplify navigation, improve information hierarchy and make essential bike
+            controls and ride details easier to access, creating a seamless connection between the rider and the eBike.
           </p>
-        </section>
+        </div>
+      </S>
 
-        {/* ---------- DEVICE ---------- */}
-        <section className="cs-showcase">
-          <span className="cs-floor" />
-          <div className="cs-stage">
-            <div className="cs-device rv" data-cszoom={`${B}/final.jpg`}>
-              <span className="btn v b1" />
-              <span className="btn v b2" />
-              <span className="btn v b3" />
-              <span className="btn p b4" />
-              <div className="rim">
-                <div className="scr">
-                  <span className="island" />
-                  <img src={`${B}/final.jpg`} alt="Final home screen shown on device" />
-                  <span className="home" />
-                  <span className="glare" />
-                </div>
-              </div>
-            </div>
-            <div className="cs-reflect" aria-hidden="true">
-              <img src={`${B}/final.jpg`} alt="" />
+      {/* ---------- THE PROBLEM / THE APPROACH ---------- */}
+      <S h={2840} bg="s3" alt="The original NINE09 Connect home screen, annotated with its four problems">
+        <h2 className="n9-t n9-h rv n9-rv" style={at({ x: 120, y: 150 })}>The Problem</h2>
+        <M src="m-prob" alt="The original NINE09 Connect home screen" className="n9-m-phone" />
+        <Pulse x={501} y={634} /><Pulse x={1418} y={634} d={0.6} /><Pulse x={501} y={1123} d={1.2} /><Pulse x={1418} y={1123} d={1.8} />
+        <ol className="n9-plist">
+          {PROBLEMS.map((p) => (
+            <li key={p.n}>
+              <h3 className="n9-t n9-o32b n9-up rv n9-rv" style={at(p.t)}>{p.n}</h3>
+              <p className="n9-t n9-o24 n9-tc rv n9-rv" style={at(p.dd)}>{p.d}</p>
+            </li>
+          ))}
+        </ol>
+        <h2 className="n9-t n9-h rv n9-rv" style={at({ x: 120, y: 1841 })}>The Approach</h2>
+        <p className="n9-t n9-o32b n9-up n9-appr-s rv n9-rv" style={at({ x: 1020, y: 1999, w: 779 })}>
+          A more focused, seamless riding experience
+        </p>
+        {APPROACH.map((a, i) => (
+          <div key={a.n} className="n9-t n9-card n9-acard rv n9-rv" style={{ ...at({ x: a.x, y: 2147, w: 547 }), "--ny": a.ny, "--by": a.by, transitionDelay: `${i * 110}ms` } as CSSProperties}>
+            <span className="n9-o32">{a.n}</span>
+            <div className="n9-acard-b">
+              <h3 className="n9-o32s n9-tc">{a.t}</h3>
+              <p className="n9-o28 n9-tc n9-grey">{a.d}</p>
             </div>
           </div>
-        </section>
+        ))}
+      </S>
 
-        {/* ---------- 08 BEFORE / AFTER ---------- */}
-        <section>
-          <div className="cs-slabel rv">
-            <span className="n">08</span>
-            <span>Before &amp; after</span>
-            <span className="bar" />
-          </div>
-          <div className="cs-ba">
-            <div className="col rv">
-              <Screen name="before" tag="Before" />
-              <div className="cs-cap">Competing for attention</div>
-            </div>
-            <div className="cs-arrow rv">
-              <svg viewBox="0 0 24 24">
-                <path d="M4 12h15M13 6l6 6-6 6" />
-              </svg>
-              <span>Redesign</span>
-            </div>
-            <div className="col rv">
-              <Screen name="final" tag="After" good />
-              <div className="cs-cap">One clear priority</div>
-            </div>
-          </div>
-          <div className="cs-deltas">
-            {[
-              ["i-eye", "Hierarchy", "Range now leads the screen instead of competing with five equal-weight cards."],
-              ["i-layers", "Actions", "Scattered controls consolidated into one grouped row of three."],
-              ["i-check", "Navigation", "Bottom bar reduced and spaced, with the active state clearly marked."],
-            ].map(([ic, k, v]) => (
-              <div className="cs-delta rv" key={k}>
-                <div className="iw">
-                  <Icon id={ic} size={17} />
-                </div>
-                <div>
-                  <div className="k">{k}</div>
-                  <div className="v">{v}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+      {/* ---------- WHY A HOME SCREEN MATTERS ---------- */}
+      <S h={1041} bg="s4" alt="Timeline of four reasons the home screen matters">
+        <h2 className="n9-t n9-h rv n9-rv" style={at({ x: 120, y: 127, w: 844 })}>Why a Home screen Matters?</h2>
+        <span className="n9-t n9-travel" aria-hidden="true" style={at({ x: 192, y: 640, w: 1520 })}><i /></span>
+        <Pulse x={292} y={640} d={0.26} /><Pulse x={732} y={640} d={1.42} /><Pulse x={1172} y={640} d={2.58} /><Pulse x={1612} y={640} d={3.74} />
+        <ol className="n9-steps">
+          {STEPS.map((s, i) => (
+            <li key={s.n} className="n9-t n9-step rv n9-rv" style={{ ...at({ x: s.x, y: 710, w: s.w }), "--dw": s.dw, transitionDelay: `${i * 110}ms` } as CSSProperties}>
+              <M src={`m-icon${i + 1}`} alt="" className="n9-m-icon" />
+              <span className="n9-o24 n9-grey">{s.n}</span>
+              <h3 className="n9-o30s">{s.t}</h3>
+              <p className="n9-o24 n9-grey">{s.d}</p>
+            </li>
+          ))}
+        </ol>
+      </S>
 
-        {/* ---------- TAGLINE ---------- */}
-        <section className="cs-tagline">
-          <div className="t rv">
-            Everything a rider needs.
-            <br />
-            <span className="cs-grad">Nothing they don&apos;t.</span>
-          </div>
-          <div className="s rv">NINE09 Connect — Home screen redesign</div>
-          <div className="rv" style={{ marginTop: 40 }}>
-            <TransitionLink className="cs-back" href="/work">
-              <span>←</span> Back to work
-            </TransitionLink>
-          </div>
-        </section>
-      </CaseZoom>
+      {/* ---------- IDEATIONS ---------- */}
+      <Ideation
+        phase={1}
+        h={4575}
+        bg="s5"
+        headY={237}
+        caps={[
+          { k: "layouts", x: 241, y: 1724, w: 488 },
+          { k: "metrics", x: 1306, y: 1770, w: 524 },
+          { k: "nav", x: 241, y: 3224, w: 488 },
+          { k: "balance", x: 1306, y: 3413, w: 524 },
+        ]}
+        why={WHY1}
+        whyY={3839}
+        card={{ x: 460, y: 3994, w: 1000 }}
+      />
+      <Ideation
+        phase={2}
+        h={4754}
+        bg="s6"
+        headY={54}
+        caps={[
+          { k: "layouts", x: 241, y: 1578, w: 488 },
+          { k: "metrics", x: 1306, y: 1713, w: 524 },
+          { k: "nav", x: 241, y: 3193, w: 488 },
+          { k: "balance", x: 1306, y: 3352, w: 524 },
+        ]}
+        why={WHY2}
+        whyY={3702}
+        card={{ x: 317, y: 3857, w: 1285 }}
+      />
+
+      {/* ---------- THE FINAL DESIGN ---------- */}
+      <S h={2523} bg="s7" alt="The final NINE09 Connect home screen, annotated">
+        <h2 className="n9-t n9-h rv n9-rv" style={at({ x: 120, y: 297 })}>The Final Design</h2>
+        <M src="m-final" alt="The final NINE09 Connect home screen" className="n9-m-phone" />
+        <Pulse x={650.5} y={837.5} /><Pulse x={1272.5} y={837.5} d={0.5} /><Pulse x={650.5} y={1350.5} d={1} /><Pulse x={1272.5} y={1350.5} d={1.5} />
+        <ul className="n9-flist">
+          <li className="n9-t n9-p24 n9-r rv n9-rv" style={at({ x: 103, y: 793, w: 328 })}>Dropdown to change between multiple eBikes</li>
+          <li className="n9-t n9-p20 rv n9-rv" style={at({ x: 1484, y: 793, w: 328 })}>Closeup view of bike as it shows connection between display and app.</li>
+          <li className="n9-t n9-p24 n9-r rv n9-rv" style={at({ x: 119, y: 1257, w: 306 })}>Essential actions are grouped in one place, making them easy to find without overwhelming the screen.</li>
+          <li className="n9-t n9-p20 rv n9-rv" style={at({ x: 1484, y: 1321, w: 328 })}>Key information is presented clearly and without clutter.</li>
+        </ul>
+        <p className="n9-t n9-card n9-fnote n9-o24m n9-c rv n9-rv" style={at({ x: 403, y: 2042, w: 1113 })}>
+          Simplified layout ensures riders can check essentials at a glance, improving safety and usability.
+        </p>
+      </S>
+
+      {/* ---------- KEEP READING ---------- */}
+      <section className="n9-more">
+        <WorkRail title="More ideas more making." tag="Explore projects" exclude={["Nine09 Connect"]} cols={3} />
+      </section>
 
       <Footer
         links={[
@@ -500,81 +275,5 @@ export default function Nine09CasePage() {
         ]}
       />
     </div>
-  );
-}
-
-/** Icon definitions, referenced by <use href="#id"> above. */
-function Sprite() {
-  return (
-    <svg style={{ display: "none" }} aria-hidden="true">
-      <defs>
-        <symbol id="i-clutter" viewBox="0 0 24 24">
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="4" rx="1.5" />
-          <rect x="14" y="10" width="7" height="4" rx="1.5" />
-          <rect x="3" y="13" width="4" height="8" rx="1.5" />
-          <rect x="10" y="17" width="11" height="4" rx="1.5" />
-        </symbol>
-        <symbol id="i-hier" viewBox="0 0 24 24">
-          <path d="M4 6h16M4 12h16M4 18h16" />
-        </symbol>
-        <symbol id="i-nav" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9" />
-          <path d="m15.5 8.5-2.1 5-5 2.1 2.1-5z" />
-        </symbol>
-        <symbol id="i-load" viewBox="0 0 24 24">
-          <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" />
-          <circle cx="12" cy="12" r="2.6" />
-        </symbol>
-        <symbol id="i-brush" viewBox="0 0 24 24">
-          <path d="M4 20s2-1 2-3a2 2 0 1 1 3 2c-.6 1.4-2.6 1.4-5 1Z" />
-          <path d="M9.5 15.5 19 6a2.1 2.1 0 0 0-3-3l-9.5 9.5" />
-        </symbol>
-        <symbol id="i-hub" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="2.5" />
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3" />
-        </symbol>
-        <symbol id="i-bolt" viewBox="0 0 24 24">
-          <path d="M13 3 5 13h6l-1 8 8-10h-6z" />
-        </symbol>
-        <symbol id="i-rep" viewBox="0 0 24 24">
-          <path d="M4 9a7 7 0 0 1 12-4l3 3M20 15a7 7 0 0 1-12 4l-3-3" />
-          <path d="M19 3v5h-5M5 21v-5h5" />
-        </symbol>
-        <symbol id="i-badge" viewBox="0 0 24 24">
-          <path d="M12 3 4.5 6v6c0 4.4 3.1 8.2 7.5 9 4.4-.8 7.5-4.6 7.5-9V6z" />
-          <path d="m9 12 2.2 2.2L15.5 10" />
-        </symbol>
-        <symbol id="i-shield" viewBox="0 0 24 24">
-          <path d="M12 3 5 6.2v5.3c0 4.2 2.9 7.9 7 9.5 4.1-1.6 7-5.3 7-9.5V6.2z" />
-        </symbol>
-        <symbol id="i-target" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="8.5" />
-          <circle cx="12" cy="12" r="4.5" />
-          <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
-        </symbol>
-        <symbol id="i-route" viewBox="0 0 24 24">
-          <circle cx="6" cy="18" r="2.6" />
-          <circle cx="18" cy="6" r="2.6" />
-          <path d="M8.6 18h5.1a3.5 3.5 0 0 0 0-7H10a3.5 3.5 0 0 1 0-7h5.4" />
-        </symbol>
-        <symbol id="i-spark" viewBox="0 0 24 24">
-          <path d="m12 3 2.1 5.4L19.5 10l-5.4 1.6L12 17l-2.1-5.4L4.5 10l5.4-1.6z" />
-          <path d="M18.5 15.5 19.3 18l2.2.8-2.2.8-.8 2.4-.8-2.4-2.2-.8 2.2-.8z" />
-        </symbol>
-        <symbol id="i-check" viewBox="0 0 24 24">
-          <path d="m5 12.5 4.5 4.5L19 7" />
-        </symbol>
-        <symbol id="i-eye" viewBox="0 0 24 24">
-          <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-          <circle cx="12" cy="12" r="3" />
-        </symbol>
-        <symbol id="i-layers" viewBox="0 0 24 24">
-          <path d="m12 3 9 5-9 5-9-5z" />
-          <path d="m3 13 9 5 9-5" />
-        </symbol>
-      </defs>
-    </svg>
   );
 }

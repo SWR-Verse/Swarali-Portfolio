@@ -46,3 +46,4 @@ dev-server.log
 # local backups
 *.bak
 *.bak2
+_figma/

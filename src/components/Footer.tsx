@@ -1,4 +1,5 @@
 import TransitionLink from "./TransitionLink";
+import { SOCIALS } from "@/lib/socials";
 
 type FootLink = { href: string; label: string; internal?: boolean };
 
@@ -24,12 +25,11 @@ export function Footer({ links }: { links: FootLink[] }) {
           swarali.designworks@gmail.com
         </a>
         <div className="socials">
-          <a href="https://www.behance.net/swaralisatpute" target="_blank" rel="noopener noreferrer">
-            Behance <span>↗</span>
-          </a>
-          <a href="https://www.linkedin.com/in/swarali-satpute/" target="_blank" rel="noopener noreferrer">
-            LinkedIn <span>↗</span>
-          </a>
+          {SOCIALS.map((s) => (
+            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">
+              {s.label} <span>↗</span>
+            </a>
+          ))}
         </div>
       </div>
       <div className="foot-row rv">
