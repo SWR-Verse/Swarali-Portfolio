@@ -201,7 +201,7 @@ export default function AiroCasePage() {
 
       {/* ---------- KEEP READING ---------- */}
       <section className="n9-more">
-        <WorkRail title="More ideas more making." tag="Explore projects" exclude={["AIRO"]} cols={3} />
+        <WorkRail title="More ideas more making." tag="Explore projects" exclude={["AIRO Plus"]} cols={3} />
       </section>
 
       <Footer

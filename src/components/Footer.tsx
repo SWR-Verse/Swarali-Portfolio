@@ -16,7 +16,7 @@ export function Footer({ links }: { links: FootLink[] }) {
         </span>
         <span className="clip">
           <span>
-            <a href="mailto:swarali.designworks@gmail.com">making?</a>
+            <TransitionLink href="/contact#form" aria-label="What are we making? Send a message">making?</TransitionLink>
           </span>
         </span>
       </h2>

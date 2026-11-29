@@ -4,6 +4,11 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Logo, LogoSymbol } from "./Logo";
 import Nav from "./Nav";
+import { anchorY } from "@/lib/hashScroll";
+
+/* Decided once per page load (not per effect run), so React's dev-mode double
+   effect can't mark the session "seen" and then skip its own intro. */
+let introFirstRun: boolean | null = null;
 
 const FLICK_WORDS = ["PRODUCT", "RESEARCH", "STRATEGY", "SYSTEM", "IMPACT", "CRAFT", "MOTION", "FLOW", "HUMAN", "SHIP"];
 
@@ -24,6 +29,21 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
      can't toggle it. */
   const navUp = useRef(0);
 
+  /** Jump (no animation) to the #anchor in the URL, e.g. /contact#form —
+   * done while the curtain still covers the page, so it lifts onto the
+   * section rather than scrolling to it. */
+  function jumpToHash() {
+    const scroller = document.getElementById("scroll");
+    if (!scroller || !window.location.hash) return;
+    document.documentElement.style.setProperty("--bodyH", scroller.offsetHeight + "px");
+    const y = anchorY(window.location.hash);
+    if (y == null) return;
+    const s = scrollState.current;
+    s.target = s.current = s.last = y;
+    window.scrollTo(0, y);
+    scroller.style.transform = `translateY(${-y}px)`;
+  }
+
   /* ---------- first paint: intro (home only, once per session) or a quick curtain reveal ---------- */
   useEffect(() => {
     const curtain = document.getElementById("curtain");
@@ -32,36 +52,47 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
     const flickEl = document.getElementById("flick");
     const navEl = document.getElementById("nav");
 
-    const firstRun = pathname === "/" && !sessionStorage.getItem("swr-seen");
+    if (introFirstRun === null) {
+      let seen = false;
+      try { seen = !!sessionStorage.getItem("swr-seen"); } catch {}
+      introFirstRun = pathname === "/" && !seen;
+      if (introFirstRun) try { sessionStorage.setItem("swr-seen", "1"); } catch {}
+    }
+    const firstRun = introFirstRun;
 
     if (firstRun) {
-      sessionStorage.setItem("swr-seen", "1");
       curtain?.classList.add("hide");
+      /* 1. keywords  2. SWR curtain rises over the last word  3. it holds
+         4. it lifts upward and the hero animates in underneath. The keyword
+         screen stays opaque until the curtain fully covers it, so the hero is
+         never seen before the curtain lifts. */
+      const COVER = 800, HOLD = 1100, LIFT = 1050;
+      const timers: number[] = [];
       let fi = 0;
       const interval = setInterval(() => {
         if (flickEl) flickEl.innerHTML = FLICK_WORDS[fi % FLICK_WORDS.length] + '<span class="amp">.</span>';
         fi++;
         if (fi > FLICK_WORDS.length + 3) {
           clearInterval(interval);
-          if (introEl) {
-            introEl.style.transition = "opacity .3s";
-            introEl.style.opacity = "0";
-            setTimeout(() => { introEl.style.display = "none"; }, 300);
-          }
-          wipeEl?.classList.add("up");
-          navEl?.classList.add("on");
-          setTimeout(() => { if (wipeEl) wipeEl.style.display = "none"; }, 2600);
-          revealHero();
+          wipeEl?.classList.add("cover");
+          timers.push(window.setTimeout(() => { if (introEl) introEl.style.display = "none"; }, COVER));
+          timers.push(window.setTimeout(() => {
+            wipeEl?.classList.add("lift");
+            navEl?.classList.add("on");
+            timers.push(window.setTimeout(revealHero, 220));
+          }, COVER + HOLD));
+          timers.push(window.setTimeout(() => { if (wipeEl) wipeEl.style.display = "none"; }, COVER + HOLD + LIFT + 50));
         }
       }, 300);
-      return () => clearInterval(interval);
+      return () => { clearInterval(interval); timers.forEach(clearTimeout); };
     } else {
       if (introEl) introEl.style.display = "none";
       if (wipeEl) wipeEl.style.display = "none";
       navEl?.classList.add("on");
       const t = setTimeout(() => curtain?.classList.add("out"), 240);
+      const h = setTimeout(jumpToHash, 60);
       revealHero();
-      return () => clearTimeout(t);
+      return () => { clearTimeout(t); clearTimeout(h); };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -83,6 +114,8 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
     }
     document.querySelectorAll(".rv, .rv-stg").forEach((el) => el.classList.remove("show"));
     requestAnimationFrame(revealHero);
+    if (window.location.hash) requestAnimationFrame(jumpToHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   /* ---------- smooth scroll + light layers + paperband nav flip + reveals ---------- */
@@ -245,7 +278,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
         <div className="badge">
           <Logo />
           <div className="sub">
-            <i />Strategic ✳ Well-crafted ✳ Remarkable<i />
+            <i /><span>Start with curiosity, work through complexity, rethink the ordinary.</span><i />
           </div>
         </div>
       </div>

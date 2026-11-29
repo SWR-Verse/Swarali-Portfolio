@@ -30,14 +30,14 @@ type Snap = {
 };
 
 const SNAPS: Snap[] = [
-  { img: "speaker.jpg",   alt: "Portable speaker — form studies",         n: "Speaker", x: 4,    y: 14,   w: 18.5, ar: "4 / 5",  z: 1, tape: { at: 50, r: 3 } },
+  { img: "speaker.jpg",   alt: "Clothes iron — form and handle studies",  n: "Speaker", x: 4,    y: 14,   w: 18.5, ar: "4 / 5",  z: 1, tape: { at: 50, r: 3 }, ready: true },
   { img: "earbuds.jpg",   alt: "In-ear headphones — form studies",        n: "Earbuds", x: 23.5, y: 9,    w: 18.5, ar: "5 / 6",  z: 2, tape: { at: 50, r: -2 }, ready: true },
-  { img: "mouse.jpg",     alt: "Gaming mouse — ergonomic studies",        n: "Mouse",   x: 40.5, y: 16,   w: 18.5, ar: "4 / 5",  z: 3, tape: { at: 38, r: -6, w: 36 } },
-  { img: "hairdryer.jpg", alt: "Hair dryer — proportion studies",         n: "Dryer",   x: 61,   y: 12,   w: 30,   ar: "16 / 9", z: 4, tape: { at: 46, r: 2, w: 28 } },
-  { img: "iron.jpg",      alt: "Steam iron — soleplate and handle studies", n: "Iron",  x: 4,   y: 52,   w: 32.5, ar: "16 / 9", z: 5, tape: { at: 44, r: 4, w: 26 } },
-  { img: "kettle.jpg",    alt: "Electric kettle — spout and handle studies", n: "Kettle", x: 37.5, y: 59, w: 18.5,   ar: "4 / 3",  z: 6, tape: { at: 50, r: -4, w: 42 } },
-  { img: "camera.jpg",    alt: "Compact camera — grip and dial studies",  n: "Camera",  x: 56,   y: 42,   w: 22.5, ar: "5 / 6",  z: 7, tape: { at: 30, r: -5, w: 36 } },
-  { img: "lamp.jpg",      alt: "Desk lamp — arm and joint studies",       n: "Lamp",    x: 79.5, y: 50,   w: 17,   ar: "4 / 5",  z: 8, tape: { at: 54, r: 5, w: 48 } },
+  { img: "mouse.jpg",     alt: "Computer mouse — ergonomic form studies", n: "Mouse",   x: 40.5, y: 16,   w: 18.5, ar: "4 / 5",  z: 3, tape: { at: 38, r: -6, w: 36 }, ready: true },
+  { img: "hairdryer.jpg", alt: "Sports car — side profile study",          n: "Dryer",   x: 61,   y: 12,   w: 30,   ar: "16 / 9", z: 4, tape: { at: 46, r: 2, w: 28 }, ready: true },
+  { img: "iron.jpg",      alt: "Claw hammer — head and handle studies", n: "Iron",  x: 4,   y: 52,   w: 32.5, ar: "16 / 9", z: 5, tape: { at: 44, r: 4, w: 26 }, ready: true },
+  { img: "kettle.jpg",    alt: "Hair dryer — form and handle studies",   n: "Kettle", x: 37.5, y: 59, w: 18.5,   ar: "4 / 3",  z: 6, tape: { at: 50, r: -4, w: 42 }, ready: true },
+  { img: "camera.jpg",    alt: "Sneaker — upper, sole and insole studies", n: "Camera",  x: 56,   y: 42,   w: 22.5, ar: "5 / 6",  z: 7, tape: { at: 30, r: -5, w: 36 }, ready: true },
+  { img: "lamp.jpg",      alt: "Portable speaker — form studies with copper band", n: "Lamp",    x: 79.5, y: 50,   w: 17,   ar: "4 / 5",  z: 8, tape: { at: 54, r: 5, w: 48 }, ready: true },
 ];
 
 function Print({ s }: { s: Snap }) {

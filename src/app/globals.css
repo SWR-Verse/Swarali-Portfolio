@@ -184,18 +184,26 @@ body.smooth{height:var(--bodyH)}
 #intro{position:fixed;inset:0;z-index:9997;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
 #intro .flick{font-family:var(--disp);text-transform:uppercase;font-size:clamp(2.4rem,11vw,9rem);color:var(--ink);text-align:center;line-height:.9}
 #intro .flick .amp{color:var(--accent)}
-#wipe{position:fixed;inset:0;z-index:9996;background:var(--wipe);transform:translateY(100%);pointer-events:none;
+/* First visit: keywords → the SWR curtain rises over the last word (the hero
+   is never seen in between) → holds → lifts upward to uncover the hero. */
+#wipe{position:fixed;inset:0;z-index:9998;background:var(--wipe);transform:translateY(100%);pointer-events:none;
   display:flex;align-items:center;justify-content:center}
-#wipe.up{animation:wipeUp 2.6s cubic-bezier(.76,0,.24,1) forwards}
-@keyframes wipeUp{0%{transform:translateY(100%)}30%{transform:translateY(0)}70%{transform:translateY(0)}100%{transform:translateY(-100%)}}
-#wipe .badge{text-align:center;opacity:0;color:var(--wipe-ink)}
+#wipe.cover{animation:wipeIn .8s cubic-bezier(.76,0,.24,1) forwards}
+#wipe.cover.lift{animation:wipeOut 1.05s cubic-bezier(.76,0,.24,1) forwards}
+@keyframes wipeIn{0%{transform:translateY(100%)}100%{transform:translateY(0)}}
+@keyframes wipeOut{0%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+#wipe.cover .badge{animation:badgeIn .6s ease .45s forwards}
+#wipe.cover.lift .badge{opacity:1;animation:badgeOut .5s ease forwards}
+@keyframes badgeIn{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+@keyframes badgeOut{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-24px)}}
+#wipe .badge{text-align:center;opacity:0;color:var(--ink)} /* same white as the keywords */
 #wipe .badge .logo{height:clamp(46px,11vw,120px);margin:0 auto}
 #wipe .badge .sub{font-family:var(--ui);font-size:clamp(.44rem,1.1vw,.6rem);letter-spacing:.14em;
   text-transform:uppercase;margin-top:clamp(16px,2.4vw,26px);color:var(--wipe-sub);
   display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
-#wipe .badge .sub i{display:block;width:clamp(14px,3vw,30px);height:1px;background:currentColor;opacity:.55}
-#wipe.up .badge{animation:badgePop 2.6s ease forwards}
-@keyframes badgePop{0%,22%{opacity:0}34%{opacity:1}70%{opacity:1}82%,100%{opacity:0}}
+#wipe .badge .sub{color:rgba(237,239,242,.62)}
+@media (max-width:640px){#wipe .badge .sub{white-space:normal;max-width:78vw;margin-inline:auto;line-height:1.7}#wipe .badge .sub i{display:none!important}}
+#wipe .badge .sub i{display:block;flex:none;width:clamp(14px,3vw,30px);height:1px;background:currentColor;opacity:.55}
 
 #curtain{position:fixed;inset:0;z-index:9995;background:var(--wipe);color:var(--wipe-ink);
   display:flex;align-items:center;justify-content:center;transform:translateY(0);pointer-events:none}

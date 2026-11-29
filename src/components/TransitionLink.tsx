@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { anchorY } from "@/lib/hashScroll";
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
 
 /** How long the curtain takes to cover the page before the route swaps. */
@@ -55,7 +56,10 @@ export default function TransitionLink({
 
     const target = clean(href.split("#")[0].split("?")[0] || "/");
     if (target === clean(pathname)) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const hash = href.includes("#") ? "#" + href.split("#")[1] : "";
+      const y = hash ? anchorY(hash) : null;
+      if (hash) window.history.replaceState(window.history.state, "", hash);
+      window.scrollTo({ top: y ?? 0, behavior: "smooth" });
       return;
     }
 

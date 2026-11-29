@@ -30,8 +30,8 @@ const PROJECTS: Project[] = [
   {
     word: "NINE09 Website",
     pt: "NINE09 Website Re-design",
-    cat: "Website Re-design",
-    blurb: "Turning a product catalogue into a guided ride.",
+    cat: "Website Re-design · UI/UX",
+    blurb: "A smarter way to discover, explore and experience the ride.",
     shot: "/work/nine09-web/card-v6.jpg",
     href: "/work/nine09-website",
     read: "6 min read",
@@ -41,7 +41,7 @@ const PROJECTS: Project[] = [
   {
     word: "Liquidity",
     pt: "Liquidity",
-    cat: "Case study",
+    cat: "Case study · UI/UX",
     blurb: "Case study coming soon.",
     shot: "/work/liquidity/card-v2.jpg",
     /* a deep blue, so the light sits darker over the dashboard */
@@ -51,7 +51,7 @@ const PROJECTS: Project[] = [
   {
     word: "Nine09 Connect",
     pt: "Nine09 Connect",
-    cat: "E-bike Companion App",
+    cat: "E-bike Companion App · UI/UX",
     blurb: "Making every ride easier to navigate at a glance.",
     shot: "/work/nine09/card-v2.jpg",
     href: "/work/nine09-connect",
@@ -63,11 +63,11 @@ const PROJECTS: Project[] = [
     glowCore: "#FFC8A8",
   },
   {
-    word: "AIRO",
-    pt: "AIRO",
+    word: "AIRO Plus",
+    pt: "AIRO Plus",
     cat: "Mobile App · UI/UX",
-    blurb: "Room air and baby well-being, watched from one calm app.",
-    shot: "/work/airo/card.jpg",
+    blurb: "Breathe easy. Stay connected. Care smarter.",
+    shot: "/work/airo/card-v2.jpg",
     href: "/work/airo",
     read: "5 min read",
     /* the app's own blues, from the case study's palette */
