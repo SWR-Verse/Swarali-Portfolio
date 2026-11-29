@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     default: "Swarali — Product Designer",
     template: "%s — Swarali",
   },
-  description: "Swarali — product designer. Design with intent. Based in India.",
+  description: "Design with intent.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
