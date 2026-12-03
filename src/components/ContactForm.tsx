@@ -2,43 +2,72 @@
 
 import { useRef, useState, type FormEvent } from "react";
 
-/** No backend in this project yet: validate, show the success state, then
- * hand the composed message to the visitor's mail client. To wire a real
- * endpoint, give the <form> an action + method and drop the preventDefault. */
+const EMAIL_TO = "swarali.designworks@gmail.com";
+
+/** Sends the message to the site's own backend (/api/contact), which stores it
+ * in the database. "Sent" only shows once the server confirms it is saved; if
+ * anything fails the visitor is told and offered the email address instead. */
 export default function ContactForm() {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ name?: boolean; email?: boolean; message?: boolean }>({});
   const formRef = useRef<HTMLFormElement>(null);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending) return;
     const form = e.currentTarget;
     const name = form.elements.namedItem("name") as HTMLInputElement;
     const email = form.elements.namedItem("email") as HTMLInputElement;
     const message = form.elements.namedItem("message") as HTMLTextAreaElement;
+    const company = form.elements.namedItem("company") as HTMLInputElement;
 
     const nameBad = !name.value.trim();
     const emailBad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
     const messageBad = !message.value.trim();
     setErrors({ name: nameBad, email: emailBad, message: messageBad });
+    setFailed(null);
     if (nameBad || emailBad || messageBad) {
       (nameBad ? name : emailBad ? email : message).focus();
       return;
     }
 
-    const intentValue =
+    const intent =
       (form.querySelector("input[name=intent]:checked") as HTMLInputElement | null)?.value ?? "Hire";
-    const subject = encodeURIComponent(`${intentValue} — ${name.value.trim()}`);
-    const body = encodeURIComponent(`${message.value.trim()}\n\n—\n${name.value.trim()}\n${email.value.trim()}`);
-    setSent(true);
-    setTimeout(() => {
-      window.location.href = `mailto:swarali.designworks@gmail.com?subject=${subject}&body=${body}`;
-    }, 450);
+
+    setSending(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.value.trim(),
+          email: email.value.trim(),
+          intent,
+          message: message.value.trim(),
+          company: company.value,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        setSent(true);
+      } else if (data.error === "too_many") {
+        setFailed("You've sent a few messages already — give it a little while, or email me directly.");
+      } else {
+        setFailed("That didn't go through on my side.");
+      }
+    } catch {
+      setFailed("That didn't go through — check your connection and try again.");
+    } finally {
+      setSending(false);
+    }
   }
 
   function sendAnother() {
     formRef.current?.reset();
     setErrors({});
+    setFailed(null);
     setSent(false);
   }
 
@@ -83,6 +112,12 @@ export default function ContactForm() {
             </div>
           </div>
 
+          {/* Hidden from people; bots fill it in, and those messages are dropped. */}
+          <div className="hp" aria-hidden="true">
+            <label htmlFor="company">Company</label>
+            <input type="text" id="company" name="company" tabIndex={-1} autoComplete="off" />
+          </div>
+
           <div className={`field full${errors.message ? " err" : ""}`}>
             <label htmlFor="message">The message</label>
             <textarea
@@ -95,10 +130,16 @@ export default function ContactForm() {
           </div>
         </div>
 
-        <button className="submit" type="submit">
-          Send it <span>↗</span>
+        <button className="submit" type="submit" disabled={sending} aria-busy={sending}>
+          {sending ? "Sending…" : <>Send it <span>↗</span></>}
         </button>
-        <p className="tinynote">I&rsquo;ll get back to you soon. Pinky promise.</p>
+        {failed ? (
+          <p className="tinynote form-fail" role="alert">
+            {failed} You can always reach me at <a href={`mailto:${EMAIL_TO}`}>{EMAIL_TO}</a>.
+          </p>
+        ) : (
+          <p className="tinynote">I&rsquo;ll get back to you soon. Pinky promise.</p>
+        )}
       </form>
 
       <div className={`sent${sent ? " on" : ""}`} id="sent">
