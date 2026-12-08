@@ -1,7 +1,7 @@
 /** Shared helpers for anything doing scroll math inside `#scroll`.
  *
  * The site runs a custom eased scroll: SiteChrome writes
- * `translateY(-y) skewY(skew)` onto `#scroll` every frame. Two consequences
+ * `translateY(-y) skewY(skew)` onto `#scroll` on every frame that moves. Two consequences
  * that bite every scroll-driven component:
  *
  *  1. `window.scrollY` is the *target*, not what's painted. Reading it makes a
@@ -36,8 +36,10 @@ export function scrollFX(): { y: number; skew: number } {
 }
 
 /** Subscribe to SiteChrome's single rAF loop. Returns an unsubscribe fn.
- * Everything shares one loop so components can't each spawn their own. */
-export function onScrollTick(fn: () => void): () => void {
+ * Everything shares one loop so components can't each spawn their own. The
+ * loop sleeps while the page is still; return true from `fn` while it is
+ * still animating on its own so the loop keeps running until it settles. */
+export function onScrollTick(fn: () => boolean | void): () => void {
   (window.__scrollTicks ??= new Set()).add(fn);
   return () => {
     window.__scrollTicks?.delete(fn);

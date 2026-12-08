@@ -86,7 +86,10 @@ export default function ThoughtScroll() {
       const travel = Math.max(1, w!.offsetHeight - vh);
       const into = y - layoutTop(w!);
       const now = performance.now();
-      const dt = Math.min(64, now - last);
+      /* The shared loop sleeps while nothing moves; a long gap means it just
+         woke, so count it as one frame rather than letting the ease jump. */
+      const gap = now - last;
+      const dt = gap > 250 ? 16.7 : Math.min(64, gap);
       last = now;
       const k = 1 - Math.exp(-dt / 140);
       if (sp < 0) {
@@ -154,6 +157,8 @@ export default function ThoughtScroll() {
         const sc = 1 - (1 - inn) * 0.035 - out * 0.04;
         block.current.style.transform = `translate3d(0,${((1 - inn) * 36).toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
       }
+      /* still easing toward the scroll position? keep the loop awake */
+      return Math.abs(clamp(into / travel) - sp) > 1e-4 || Math.abs(into - sInto) > 0.05;
     }
 
     tick();

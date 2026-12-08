@@ -2,10 +2,9 @@ export {};
 
 declare global {
   interface Window {
-    /** Legacy single-subscriber hook into SiteChrome's rAF loop. */
-    __deckTick?: () => void;
-    /** Multi-subscriber hook into SiteChrome's rAF loop. */
-    __scrollTicks?: Set<() => void>;
+    /** Multi-subscriber hook into SiteChrome's rAF loop. A subscriber returns
+     * true while it is still easing on its own, which keeps the loop awake. */
+    __scrollTicks?: Set<() => boolean | void>;
     /** Published every frame by SiteChrome: the *smoothed* scroll offset the
      * page is actually painted at, and the skew angle currently applied to
      * `#scroll`. Anything doing scroll math must read `y` from here rather

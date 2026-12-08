@@ -817,7 +817,7 @@ export const TXT: Record<string, Txt> = {
    "color": "#262626",
    "textTransform": "uppercase"
   },
-  "h": "The Opportunity",
+  "h": "Turning Products into Experiences.",
   "nw": 1
  },
  "89:1466": {

@@ -49,6 +49,24 @@ export default function CaseFx({ color = "#e25c3d" }: { color?: string }) {
     return () => io.disconnect();
   }, []);
 
+  /* infinite loops (hotspot pulses, the timeline light, connector sparks)
+     rest while their section is off screen — one switch per section, so
+     loops that share a section stay in step with each other */
+  useEffect(() => {
+    const secs = new Set<Element>();
+    document.querySelectorAll(".n9-pulse, .n9-travel, .vx-flow").forEach((el) => {
+      const sec = el.closest("section");
+      if (sec) secs.add(sec);
+    });
+    if (!secs.size) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.classList.toggle("cs-off", !e.isIntersecting)),
+      { rootMargin: "100px 0px" },
+    );
+    secs.forEach((sec) => io.observe(sec));
+    return () => io.disconnect();
+  }, []);
+
   /* copy-to-clipboard */
   useEffect(() => {
     const copy = (el: HTMLElement) => {

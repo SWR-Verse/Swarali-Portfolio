@@ -34,7 +34,7 @@ export function Footer({ links }: { links: FootLink[] }) {
       </div>
       <div className="foot-row rv">
         {/* Copyright hard left, links hard right, on one shared baseline. */}
-        <div className="foot-note">© 2026 Swarali Satpute — All Rights Reserved.</div>
+        <div className="foot-note">© 2026-27 Swarali Satpute — All Rights Reserved.</div>
         <div className="foot-links">
           {links.map((l) =>
             l.internal === false ? (

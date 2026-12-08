@@ -39,11 +39,13 @@ const PROJECTS: Project[] = [
     glowCore: "#9EEFFF",
   },
   {
-    word: "Liquidity",
-    pt: "Liquidity",
-    cat: "Case study · UI/UX",
-    blurb: "Case study coming soon.",
+    word: "VC Cross",
+    pt: "VC Cross",
+    cat: "Fintech Platform · UI/UX",
+    blurb: "A venture capital marketplace for private company shares.",
     shot: "/work/liquidity/card-v2.jpg",
+    href: "/work/vc-cross",
+    read: "4 min read",
     /* a deep blue, so the light sits darker over the dashboard */
     glow: "#1D46C2",
     glowCore: "#5E82E6",

@@ -753,9 +753,12 @@ a.wr-shot:hover img{transform:scale(1.035)}
 .rcard .word span{display:inline-block}
 /* Two lines reserved whatever the blurb's length, so the type block is the
    same height on every card and the four baselines agree across a row. */
-.rcard .rc-blurb{margin-top:10px;color:var(--muted);font-size:.9rem;line-height:1.5;
-  max-width:44ch;min-height:calc(2 * 1.5em);
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rcard .rc-foot{container-type:inline-size}
+/* one line: the subtitle uses the card's full width and, on narrow cards,
+   steps its size down just enough to fit (14.4px → ~11px on phones) */
+.rcard .rc-blurb{margin-top:10px;color:var(--muted);line-height:1.5;
+  font-size:min(.9rem, calc(100cqi / 27.5));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rcard .rcat{display:block;margin-top:clamp(12px,1.4vh,18px);
   color:var(--dim);font-weight:600;text-transform:uppercase;
   letter-spacing:.16em;font-size:.6rem;transition:color .5s}
@@ -2159,11 +2162,11 @@ form.gone{display:none}
 @keyframes n9-ring{0%{transform:translate(-50%,-50%) scale(1);opacity:.9}70%,100%{transform:translate(-50%,-50%) scale(3.2);opacity:0}}
 @keyframes n9-ring2{0%,50%{transform:translate(-50%,-50%) scale(1);opacity:0}52%{opacity:.6}100%{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
 /* timeline pulses fire once per lap of the light */
-.n9-travel{height:calc(2 * var(--k));margin-top:calc(-1 * var(--k));pointer-events:none;overflow:visible}
+.n9-travel{height:calc(2 * var(--k));margin-top:calc(-1 * var(--k));pointer-events:none;overflow:visible;container-type:inline-size}
 .n9-travel i{position:absolute;left:0;top:50%;width:calc(70 * var(--k));height:calc(2 * var(--k));transform:translate(-100%,-50%);
   background:linear-gradient(90deg,transparent,rgba(0,219,255,.95));border-radius:2px;
   box-shadow:0 0 calc(12 * var(--k)) rgba(0,219,255,.7);animation:n9-run 4s linear infinite}
-@keyframes n9-run{0%{left:0;opacity:0}6%{opacity:1}94%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes n9-run{0%{transform:translate(-100%,-50%);opacity:0}6%{opacity:1}94%{opacity:1}100%{transform:translate(calc(100cqw - 100%),-50%);opacity:0}}
 .n9-travel~.n9-pulse::before{animation-duration:4s;animation-name:n9-ring4}
 .n9-travel~.n9-pulse::after{display:none}
 @keyframes n9-ring4{0%{transform:translate(-50%,-50%) scale(1);opacity:.95}35%,100%{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
@@ -2542,3 +2545,109 @@ form.gone{display:none}
   .ib-bar:last-child .ib-bar-x{left:auto;right:0;transform:none}
   .ib-tabs a{padding:7px 12px}
 }
+
+/* ============================================================
+   CASE STUDY — VC Cross (built 1:1 from the 1920px Figma frame)
+   ============================================================
+   Same model as AIRO / NINE09: each .vx-s is a slice of the frame;
+   headings and copy are real text at their Figma x / y / width, scaled by
+   --k = section width / 1920. Each section's own colour runs past 1920px. */
+[data-page="vx"]{background:#000;color:var(--ink)}
+[data-page="vx"] section.vx-s{position:relative;padding:0;max-width:1920px;margin:0 auto;
+  container-type:inline-size;aspect-ratio:1920/var(--h);overflow:hidden;background:var(--bgc);
+  border-image:conic-gradient(var(--bgc) 0 0) fill 0//0 100vw}
+.vx-s>*,.vx-g>*{--k:calc(100cqw / 1920)}
+.vx-bg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none}
+.vx-m{display:none}
+.vx-g{display:contents}
+.vx-t{position:absolute;margin:0;left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));width:calc(var(--w) * var(--k))}
+.vx-nw{white-space:nowrap;width:auto}
+:where(.vx) :is(h2,h3){letter-spacing:normal;text-transform:none}
+.vx .rv.vx-rv:not(.show){transform:translateY(24px)}
+.vx .rv.vx-rv{transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.vx-hero .vx-bg{animation:n9-settle 2.4s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 40%}
+.vx-chp,.vx-d,.vx-lead{word-break:break-word}
+
+/* ---------- phones & tablets: reflow ---------- */
+@media (max-width:1023px){
+  [data-page="vx"] section.vx-s{aspect-ratio:auto;padding:48px 20px;overflow:visible;border-image-source:none}
+  .vx-s>*,.vx-g>*{--k:1px}
+  .vx-bg{display:none}
+  [data-page="vx"] section.vx-vis{padding:0}
+  .vx-vis .vx-bg{display:block;position:static;height:auto}
+  .vx-t,.vx-nw{position:static;width:auto;white-space:normal}
+  .vx-t span{font-size:inherit!important}
+  .vx-m{display:block;width:100%;height:auto;margin:22px auto;border-radius:10px}
+  .vx-g{display:block}
+  .vx-kick{font-size:15px!important;line-height:1.3!important;margin-bottom:10px!important;display:flex;align-items:center;gap:8px}
+  .vx-kick::before{content:"";width:18px;height:1px;background:#e7c47f;flex:none}
+  .vx-h{font-size:30px!important;line-height:1.15!important;letter-spacing:-.3px!important}
+  .vx-lead,.vx-mdesc{font-size:16px!important;line-height:1.6!important;margin-top:12px!important}
+  .vx-close{font-size:20px!important;line-height:1.4!important}
+  .vx-cht{font-size:24px!important;line-height:1.3!important;margin-bottom:10px!important}
+  .vx-chp{font-size:16px!important;line-height:1.6!important;text-align:left!important}
+  .vx-card{background:#141416;border-radius:16px;padding:22px 20px;margin-bottom:16px}
+  .vx-row{margin-top:36px}
+  .vx-bg+.vx-row{margin-top:0}
+  [data-page="vx"] section.vx-s:has(>.vx-bg+.vx-row){padding-top:12px}
+  .vx-q{font-size:15px!important;line-height:1.3!important;margin-bottom:8px!important}
+  h3.vx-t{font-size:24px!important;line-height:1.2!important;margin-bottom:8px!important}
+  .vx-d{font-size:16px!important;line-height:1.55!important;margin-bottom:10px!important}
+  .vx-b{font-size:15px!important;line-height:1.5!important;display:flex;gap:10px;align-items:baseline;margin-top:6px!important}
+  .vx-b::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;transform:translateY(2px);
+    background:#103a26 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M4 7.2l2 2 4-4.4' fill='none' stroke='%2334d399' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/14px no-repeat}
+}
+
+/* section labels: the gold dash is drawn here, beside its label */
+@media (min-width:1024px){
+  .vx-kick::before{content:"";position:absolute;left:calc(-26 * var(--k));top:calc(9.5 * var(--k));
+    width:calc(18 * var(--k));height:max(1px, calc(1 * var(--k)));background:#e7c47f}
+}
+/* "Designed around every investment decision.": label and heading move up
+   together, opening more room between the heading and the first row */
+@media (min-width:1024px){ .vx-kh{margin-top:calc(-56 * var(--k))} }
+@media (max-width:1023px){ h2.vx-kh{margin-bottom:12px!important} }
+/* key-section rows: a little more air under each title; the check icons are
+   real elements now so they travel with their line */
+@media (min-width:1024px){
+  h3.vx-t{margin-top:calc(6 * var(--k))}
+  .vx-d{margin-top:calc(18 * var(--k))}
+  .vx-b{margin-top:calc(24 * var(--k))}
+  .vx-b::before{content:"";position:absolute;left:calc(-26 * var(--k));top:calc(2.5 * var(--k));
+    width:calc(16 * var(--k));height:calc(16 * var(--k));
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='8' fill='%23042419'/><path d='M4.6 8.2l2.2 2.2 4.6-4.8' fill='none' stroke='%2310b981' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/contain no-repeat}
+}
+
+/* ---------- VC Cross: desktop micro-interactions ---------- */
+.vx-z,.vx-swap,.vx-zoom,.vx-phone,.vx-flow{position:absolute;display:block;margin:0;
+  left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));width:calc(var(--w) * var(--k));height:calc(var(--hh) * var(--k))}
+.vx-t{z-index:2}
+/* outline: the frame's own 1px border lights up, nothing else moves */
+.vx-z{z-index:1;border-radius:calc(var(--r) * var(--k));box-shadow:inset 0 0 0 1px transparent;
+  transition:box-shadow .35s ease,background-color .35s ease}
+.vx-z-gold:hover,.vx-chal:has(.vx-c1:hover) .vx-zc1,.vx-chal:has(.vx-c2:hover) .vx-zc2{box-shadow:inset 0 0 0 1px rgba(231,196,127,.75);background-color:rgba(231,196,127,.035)}
+.vx-z-blue:hover{box-shadow:inset 0 0 0 1px rgba(27,120,192,.95);background-color:rgba(27,120,192,.06)}
+.vx-z-white:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);background-color:rgba(255,255,255,.03)}
+/* overview cards: plain by default, gold on hover */
+.vx-swap{z-index:1;border-radius:calc(16 * var(--k));overflow:hidden}
+.vx-swap img{display:block;width:100%;height:100%;opacity:0;transition:opacity .5s ease}
+.vx-swap:hover img{opacity:1}
+/* showcase: the page inside each browser window eases in */
+.vx-zoom{z-index:1;overflow:hidden;border-radius:0 0 calc(11 * var(--k)) calc(11 * var(--k))}
+.vx-zoom img{display:block;width:100%;height:100%;transform-origin:50% 0;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.vx-zoom:hover img{transform:scale(1.04)}
+/* mobile view: the phone under the cursor zooms, the others step back */
+.vx-phone{z-index:1;transform-origin:50% 60%;transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .5s ease;cursor:zoom-in}
+.vx-phone:hover{transform:scale(1.1) translateY(calc(-10 * var(--k)));z-index:3}
+.vx-mob:has(.vx-phone:hover) .vx-phone:not(:hover){filter:brightness(.55)}
+/* diagram connectors: a spark runs from each product into the shared core */
+.vx-flow{z-index:1;overflow:hidden;border-radius:2px}
+.vx-flow::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;
+  background:linear-gradient(90deg,transparent,#fff,transparent);animation:vx-flow 2.2s linear infinite;will-change:transform}
+.vx-flow-back::after{animation-direction:reverse}
+@keyframes vx-flow{to{transform:translateX(350%)}} /* = left:-40% → 100%, on the compositor */
+/* Infinite case-study loops rest while their section is off screen; CaseFx
+   toggles .cs-off per section, so loops sharing a section stay in step. */
+.cs-off .n9-pulse::before,.cs-off .n9-pulse::after,.cs-off .n9-travel i,.cs-off .vx-flow::after{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.vx-flow::after{animation:none}.vx-phone,.vx-zoom img{transition:none}}
+@media (max-width:1023px){.vx-z,.vx-swap,.vx-zoom,.vx-phone,.vx-flow{display:none}}

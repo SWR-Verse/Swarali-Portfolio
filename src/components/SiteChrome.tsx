@@ -28,6 +28,8 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
      retraction in tick(). A counter rather than a boolean so one stray notch
      can't toggle it. */
   const navUp = useRef(0);
+  /* Wakes the scroll loop (see below). It sleeps whenever nothing is moving. */
+  const wake = useRef<() => void>(() => {});
 
   /** Jump (no animation) to the #anchor in the URL, e.g. /contact#form —
    * done while the curtain still covers the page, so it lifts onto the
@@ -115,6 +117,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
     document.querySelectorAll(".rv, .rv-stg").forEach((el) => el.classList.remove("show"));
     requestAnimationFrame(revealHero);
     if (window.location.hash) requestAnimationFrame(jumpToHash);
+    wake.current();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
@@ -125,12 +128,14 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
     const pageglow = document.getElementById("pageglow");
     const navEl = document.getElementById("nav");
     if (!scroller) return;
+    let raf = 0;
 
     function setBodyHeight() {
       const h = scroller!.offsetHeight;
       document.documentElement.style.setProperty("--bodyH", h + "px");
       /* The light spans the document, so it has to be re-measured with it. */
       document.documentElement.style.setProperty("--sheenH", h + "px");
+      kick(); // layout moved: reveals and the nav may need another look
     }
     document.body.classList.add("smooth");
     setBodyHeight();
@@ -171,13 +176,35 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       });
     }
 
-    let raf = 0;
+    /* The loop only runs while something is moving. It wakes on scroll,
+       resize, a layout change or a route change, and goes back to sleep once
+       the eased scroll has landed and no subscriber is still settling — so a
+       page at rest costs nothing. */
+    function kick() {
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    wake.current = kick;
+
     function tick() {
+      raf = 0;
       const s = scrollState.current;
       s.target = window.scrollY || window.pageYOffset;
-      s.current += (s.target - s.current) * 0.09;
+      const diff = s.target - s.current;
+      /* Within a twentieth of a pixel the ease has landed: snap, so it stops. */
+      s.current = Math.abs(diff) < 0.05 ? s.target : s.current + diff * 0.09;
       s.vel = s.current - s.last;
       s.last = s.current;
+
+      /* ---- reads first: measuring after this frame's writes would force a
+         second layout every frame ---- */
+      checkReveals();
+      const band = document.querySelector(".paperband");
+      const onPaper = band ? (() => { const r = band.getBoundingClientRect(); return r.top < 52 && r.bottom > 52; })() : false;
+      const heroH = document.querySelector("main section")?.clientHeight ?? window.innerHeight;
+      const tracks = document.querySelectorAll<HTMLElement>(".band-track");
+      const trackW = Array.from(tracks, (b) => b.scrollWidth / 2);
+
+      /* ---- writes ---- */
       /* Sections that must not tilt damp the skew at the source rather than
          cancelling it on themselves — cancelling leaves their own background
          edges shearing with the page, which still reads as a tilt. */
@@ -202,32 +229,18 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
          document, so they pass by as you scroll instead of following you. */
       if (pageglow) pageglow.style.transform = `translate3d(0,${-s.current}px,0)`;
 
-      document.querySelectorAll(".band-track").forEach((b) => {
-        (b as HTMLElement).style.transform = `translateX(${(-s.current * 0.32) % (b.scrollWidth / 2) - 40}px)`;
+      tracks.forEach((b, i) => {
+        b.style.transform = `translateX(${(-s.current * 0.32) % trackW[i] - 40}px)`;
       });
 
-      const band = document.querySelector(".paperband");
-      const onPaper = band ? (() => { const r = band.getBoundingClientRect(); return r.top < 52 && r.bottom > 52; })() : false;
       navEl?.classList.toggle("onlight", onPaper);
 
       /* ---- the nav retracts past the hero ----
          It is fixed, so below the fold it sat on top of whatever heading
-         happened to be at the top of the viewport — the logo landing inside
-         SELECTED WORK or MY EXPERTISE, two pieces of display type competing at
-         the same point on screen with nothing to say which one you were meant
-         to read.
-
-         Over the hero it stays put: that is the one screen with room for it,
-         and it is where someone first looks for navigation. Past the hero it
-         leaves, and comes back the moment you scroll up — which is when a
-         person is looking for a way out of the page. Hiding it outright would
-         mean the only route to About or Work is to scroll all the way back to
-         the top.
-
-         The 24px dead zone on the upward gesture stops a single wheel notch,
-         or the rubber-band at the end of a trackpad flick, from flashing the
-         nav back in. */
-      const heroH = document.querySelector("main section")?.clientHeight ?? window.innerHeight;
+         happened to be at the top of the viewport. Over the hero it stays put;
+         past the hero it leaves, and comes back the moment you scroll up. The
+         24px dead zone on the upward gesture stops a single wheel notch, or
+         the rubber-band at the end of a trackpad flick, from flashing it back. */
       if (s.current < heroH - 80) {
         navUp.current = 0;
       } else if (s.vel < -0.4) {
@@ -237,23 +250,28 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       }
       navEl?.classList.toggle("hid", s.current >= heroH - 80 && navUp.current < 24);
 
-      /* No `onbright` any more: the hero is dark again, so the nav's white links
-         read everywhere except over the paper band, which `onlight` covers. */
-
-      checkReveals();
-      if (window.__deckTick) window.__deckTick();
       /* Skew damping is voted on fresh every frame: each section that must
          not tilt lowers it with Math.min, and the lowest vote is applied on
          the next frame. Resetting here stops one section's "1" from
          overwriting another section's "0". */
       window.__skewDamp = 1;
-      window.__scrollTicks?.forEach((fn) => fn());
-      raf = requestAnimationFrame(tick);
+      /* A subscriber returns true while it is still easing on its own. */
+      let busy = s.current !== s.target || s.vel !== 0;
+      window.__scrollTicks?.forEach((fn) => {
+        if (fn()) busy = true;
+      });
+      if (busy) kick();
     }
-    raf = requestAnimationFrame(tick);
+    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
+    kick();
 
     return () => {
       cancelAnimationFrame(raf);
+      raf = 0;
+      wake.current = () => {};
+      window.removeEventListener("scroll", kick);
+      window.removeEventListener("resize", kick);
       ro.disconnect();
       window.removeEventListener("resize", setBodyHeight);
       clearTimeout(settleTimer);
